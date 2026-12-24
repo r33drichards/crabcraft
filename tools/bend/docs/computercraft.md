@@ -42,10 +42,13 @@ before decompression. Source files stay on the client. Each CraftOS CLI
 launch starts a fresh process. [Reuse a compiler in Lua](#reuse-a-compiled-program-in-lua)
 to share the loaded image across calls.
 
-**Plan for startup and memory use.** Loading the full compiler can take
-minutes. CraftOS-PC may need roughly 2 GB of host RAM. The server or
-emulator can run out of memory or hit its watchdog before a large job
-finishes. A compressed image saves disk space and still expands in RAM.
+**Plan for startup and memory use.** In a CraftOS-PC test with release
+downloads staged locally, `verdict proof.bend` took 59 seconds including
+startup. Verifying and running the U32 arithmetic example took another
+322 seconds with the compiler already loaded. A short program can depend
+on a large arithmetic library. The full image expands in RAM and the
+Lua runtime can use hundreds of megabytes of host memory. Server
+performance, memory limits and watchdog behavior vary.
 
 The installer prints the client ID and example commands. Rerunning it
 preserves edited examples, reuses identical files and leaves `startup.lua`
@@ -400,6 +403,13 @@ LUA=lua5.4 node --test test/install.test.mjs
 python3 tools/install-sim.py "$CRAB_RELEASE_DIR"
 python3 tools/install-sim.py "$CRAB_RELEASE_DIR" --full
 ```
+
+The full test verifies the example theorem, checks an invalid proof stops
+a build, evaluates a string program and exercises both local and distributed
+runs. To also verify all the dependencies of the U32 arithmetic example
+before its local run, replace `--full` with `--verify-kernel`. This longer
+test allows 20 minutes for the whole cluster. Neither test changes the
+computer watchdog.
 
 The compact benchmark uses Python to start the simulation and verify traces.
 

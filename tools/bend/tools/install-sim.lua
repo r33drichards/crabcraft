@@ -74,6 +74,10 @@ local function run()
     local ok, why = pcall(assert(loadfile("bend-cli.lua", nil, _ENV)), "build", "bad.bend", "--verdict", "--out", "bad")
     assert(not ok and tostring(why):match("expected") and not fs.exists("bad"), tostring(why))
     emit("PASS: rejected invalid proof before build")
+  end
+  if verifyKernel then
+    -- U32.add and U32.mul pull arithmetic proofs into the book. This
+    -- check can take several minutes even for the tiny sample input.
     cli("22", "run", "kernel.bend", "--args", "single.json", "--verdict")
   else
     cli("22", "run", "kernel.bend", "--args", "single.json")
