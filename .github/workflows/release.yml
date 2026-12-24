@@ -1,58 +1,89 @@
 name: release
 
-# Releases are IMMUTABLE: cut a NEW version for each release.
-# releases/latest/download/<asset> follows the newest release.
+# Each tag has one set of assets. Never replace existing downloads.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "new release tag (vX.Y.Z) - must not already exist"
+        description: "new release tag (vX.Y.Z) matching VERSION"
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  package:
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      BEND_ROOT: ${{ github.workspace }}/deps/bend
+      QUICKJS_ROOT: ${{ github.workspace }}/deps/quickjs
+      WASMCRAFT_ROOT: ${{ github.workspace }}/deps/wasmcraft
+      BEND_BRIDGE_ROOT: ${{ github.workspace }}/build/bridge
+      CRAB_RELEASE_DIR: ${{ github.workspace }}/build/assets
     steps:
       - uses: actions/checkout@v4
-
-      - name: package
+        with:
+          persist-credentials: false
+      - name: Check version
         run: |
+          test "$VERSION" = "v$(cat VERSION)"
+          test -s "docs/releases/$VERSION.md"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Fetch pinned build inputs
+        run: |
+          checkout() {
+            git init -q "$3"
+            git -C "$3" fetch -q --depth=1 "https://github.com/$1.git" "$2"
+            git -C "$3" checkout -q --detach FETCH_HEAD
+          }
+          checkout bendlang/bend 4f99f4c19e1a91fd4c3a9377363d580171d4d40c "$BEND_ROOT"
+          checkout bellard/quickjs 6daaa0f12ac4614ffe81376f6f86cc962d4693e7 "$QUICKJS_ROOT"
+          checkout r33drichards/wasmcraft bebb0f7c2d13ed9ed2f14bd0efd3484180d5aad9 "$WASMCRAFT_ROOT"
+          checkout emscripten-core/emsdk 8a318c8b9a41a21936328f0fdff3498d46b7b518 deps/emsdk
+          deps/emsdk/emsdk install 5.0.7
+          deps/emsdk/emsdk activate 5.0.7
+          sudo apt-get update -qq
+          sudo apt-get install -y lua5.4
+      - name: Build and test the release
+        run: |
+          source deps/emsdk/emsdk_env.sh
           python3 tools/amalgamate.py
-          mkdir -p out
-          cp dist/gateway.lua dist/worker.lua dist/crb.lua out/
-          cp dist/crblib.lua dist/cardlib.lua out/
-          cp demo/cardlock.lua out/
-          cp modules/*.wasm out/
-          cp wit/*.json out/
-          # crabgen-managed guests: schemas ship from their gen/ trees (the
-          # single source of truth; wit/hello.json is only an ir.rs fixture)
-          cp guest/hello/gen/schema.json out/hello.json
-          cp guest/hello-go/gen/schema.json out/hello-go.json
-          cp guest/auth/gen/schema.json out/auth.json
-          (cd out && sha256sum * > SHA256SUMS)
-          ls -la out
+          npm ci --prefix tools/bend
+          tools/bend/bridge/build.sh "$BEND_BRIDGE_ROOT"
+          python3 tools/package-release.py "$BEND_BRIDGE_ROOT" "$CRAB_RELEASE_DIR"
+          (cd "$CRAB_RELEASE_DIR" && sha256sum -c SHA256SUMS)
+          LUA=lua5.4 npm test --prefix tools/bend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crabcraft
+          path: build/assets/
+          if-no-files-found: error
 
-      - name: publish
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: crabcraft
+          path: build/assets
+      - name: Publish a new release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${{ github.event.inputs.version }}"
-          {
-            echo "crabcraft: wasm orchestration for ComputerCraft - WIT interfaces, wRPC-subset encoding, rednet transport, gateway/worker control plane on the wasmcraft engine."
-            echo
-            echo "In-game (3 computers + modems; workers want disk drives):"
-            echo '```'
-            echo "wget https://github.com/$GITHUB_REPOSITORY/releases/latest/download/gateway.lua gateway"
-            echo "wget https://github.com/$GITHUB_REPOSITORY/releases/latest/download/worker.lua worker"
-            echo "wget https://github.com/$GITHUB_REPOSITORY/releases/latest/download/crb.lua crb"
-            echo '```'
-          } > notes.md
+          (cd build/assets && sha256sum --check SHA256SUMS)
           if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "release $VERSION already exists - releases are immutable" >&2
+            echo "Release $VERSION already exists. Pick a new version." >&2
             exit 1
           fi
-          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" \
-            --title "crabcraft $VERSION" --notes-file notes.md out/*
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "crabcraft $VERSION" --notes-file "docs/releases/$VERSION.md" build/assets/*
