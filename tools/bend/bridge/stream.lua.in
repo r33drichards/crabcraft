@@ -1,0 +1,27 @@
+-- Download the pinned compiler image into memory. Never send local files.
+return function()
+  assert(http and http.get, "enable HTTP or install the offline full compiler")
+  local url = "https://github.com/r33drichards/crabcraft/releases/download/@VERSION@/bend-full.deflate"
+  local h,err,failed = http.get(url,nil,true)
+  if failed then failed.close() end
+  assert(h, "Compiler download failed: " .. tostring(err))
+  local ok,bytes = pcall(h.readAll)
+  h.close()
+  assert(ok and bytes and #bytes == @SIZE@, "Incomplete compiler download")
+  -- HTTPS provides transport integrity. Reject corrupt or stale downloads.
+  local a,b = 1,0
+  for pos=1,#bytes,256 do
+    local s = bytes:sub(pos,pos+255)
+    for i=1,#s do
+      a = a + s:byte(i)
+      b = b + a
+    end
+    a,b = a % 65521,b % 65521
+    if pos % 65536 == 1 and os.queueEvent then
+      os.queueEvent("bend_fetch")
+      os.pullEvent("bend_fetch")
+    end
+  end
+  assert(b * 65536 + a == @ADLER@, "Invalid compiler download")
+  return bytes
+end

@@ -140,7 +140,7 @@ local function check(m, files)
   end
 end
 
-local client = {"crb", "crblib.lua", "wasmcraft", "bend-cli.lua", "bend.lua",
+local client = {"crb", "crblib.lua", "wasmcraft", "bend-cli.lua", "bend.lua", "bend-files.lua",
                 "cluster.lua", "bendnet.lua", "kernel.bend", "single.json", "batch.json"}
 local compact, onDisk = copy(client), copy(client)
 table.insert(compact, "inflate.lua")
@@ -204,6 +204,41 @@ m:reject("simulated move failure", "client")
 m.failMove = nil
 m.files["compiler.deflate.crab-part"] = "leftover"
 m:reject("Check leftover", "client")
+
+-- The full client keeps its kernel on the computer. A default HTTP
+-- installation fetches the compiler into memory on demand.
+local full = copy(client)
+for _,name in ipairs({"inflate.lua","bendtt.lua","bendtt.wasm","proof.bend","greet.bend"}) do
+  table.insert(full,name)
+end
+local online = copy(full)
+table.insert(online,"bend-stream.lua")
+m = computer()
+m:run("full")
+check(m, online)
+assert(not m.files["bend-full.deflate"])
+local response, closed = asset("bend-full.deflate"), false
+local get = assert(load(m.files["bend-stream.lua"], "@bend-stream.lua", "t",
+  setmetatable({http={get=function(url, _, binary)
+    assert(url == base .. "bend-full.deflate" and binary)
+    return {readAll=function() return response end, close=function() closed = true end}
+  end}}, {__index=_G})))()
+assert(get() == response and closed)
+response,closed = corrupt(response), false
+assert(not pcall(get) and closed, "invalid compiler image accepted")
+m:reject("Different compiler installation", "full", "--local")
+m = computer(6000000)
+m:run("full","--disk")
+local drive = copy(full)
+table.insert(drive,"disk/bend-full.deflate")
+check(m, drive)
+computer(1000000):reject("free bytes on /disk","full","--disk")
+computer():reject("free bytes on /","full","--local")
+m = computer()
+m.capacity.hdd = 6000000
+m:run("full","--local")
+table.insert(full,"bend-full.deflate")
+check(m, full)
 
 for _, group in ipairs({{}, {"my-gateway"}}) do
   local name = group[1] or "gw"

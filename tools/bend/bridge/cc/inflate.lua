@@ -30,11 +30,18 @@ for i = 288, 319 do fixed[i] = 5 end
 local literals, distances = tree(fixed, 0, 288), tree(fixed, 288, 32)
 local order = {16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15}
 
-return function(data)
+return function(data, limit)
+  limit = limit or 4194304
+  -- Avoid a string.byte call against a multi-megabyte Lua string for
+  -- every input byte on CC hosts. Refill a small window instead.
+  local page, start = "", 1
   local pos, bits, left = 1, 0, 0
   local function read(n)
     while left < n do
-      local b = assert(byte(data, pos), "truncated DEFLATE data")
+      if pos >= start + #page then
+        page, start = data:sub(pos, pos + 4095), pos
+      end
+      local b = assert(byte(page, pos - start + 1), "truncated DEFLATE data")
       bits, pos, left = bits + b * powers[left], pos + 1, left + 8
     end
     local v = bits % powers[n]
@@ -71,7 +78,7 @@ return function(data)
 
   local window, chunks, size, nextByte = {}, {}, 0, 1
   local function emit(c)
-    if size >= 4194304 then error("DEFLATE output exceeds 4 MiB") end
+    if size >= limit then error("DEFLATE output exceeds " .. floor(limit / 1048576) .. " MiB") end
     window[nextByte] = c
     size, nextByte = size + 1, nextByte + 1
     if nextByte > 32768 then

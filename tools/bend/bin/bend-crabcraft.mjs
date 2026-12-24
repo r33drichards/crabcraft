@@ -13,19 +13,33 @@ async function main() {
   }});
   if (values.help || !positionals.length) {
     console.log(`bend-crabcraft doctor [--bend-root PATH]
+bend-crabcraft check INPUT.bend [--bend-root PATH]
+bend-crabcraft verdict INPUT.bend [--bend-root PATH]
 bend-crabcraft build INPUT.bend --out NEW_DIRECTORY [--bend-root PATH]
   [--entry kernel | --graph FILE.json] [--no-fusion] [--name NAME] [--base-url URL]
-Set BEND_ROOT to the pinned Bend checkout or pass --bend-root.`);
+Set BEND_ROOT to the pinned Bend checkout or pass --bend-root.
+For verdict, set BENDTT to the trusted native BendTT kernel executable.`);
     return;
   }
   const [command, file, ...extra] = positionals;
-  if (extra.length || !['doctor', 'build'].includes(command) || (command === 'doctor' && file)) {
-    throw new Error('Expected doctor or build. See --help.');
+  const checking = command === 'check' || command === 'verdict';
+  if (extra.length || (!checking && !['doctor', 'build'].includes(command)) || (command === 'doctor' && file)) {
+    throw new Error('Expected doctor, build, check or verdict. See --help.');
+  }
+  const root = values['bend-root'] ?? process.env.BEND_ROOT;
+  if (checking) {
+    if (!file || Object.keys(values).some(key => key !== 'bend-root')) {
+      throw new Error(command + ' requires INPUT.bend and accepts only --bend-root PATH');
+    }
+    const { checkFile } = await import('../src/check.mjs');
+    await checkFile(root, file, command === 'verdict');
+    console.log(command === 'verdict' ? 'ALL PROOFS CHECK' : 'Bend check passed. Use verdict for BendTT verification.');
+    return;
   }
   if (values.entry !== undefined && values.graph !== undefined) throw new Error('Choose either --entry or --graph');
   if (command === 'build' && (!file || !values.out)) throw new Error('build requires INPUT.bend and --out NEW_DIRECTORY');
   const info = {
-    ...capabilities(values['bend-root'] ?? process.env.BEND_ROOT, null),
+    ...capabilities(root, null),
     target: 'CrabCraft v0 reactor', gpu: false, threads: 1
   };
   if (command === 'doctor') {

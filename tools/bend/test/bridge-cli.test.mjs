@@ -22,7 +22,7 @@ test('the packaged ComputerCraft compiler builds and runs Bend offline through i
     copy(wasm, 'dist/wasmcraft.lua', 'wasmcraft');
     copy(crab, 'dist/crblib.lua', 'crblib.lua');
     copy(bridge, 'compiler.wasm', 'disk/compiler.wasm');
-    for (const file of ['bend.lua', 'bend-cli.lua', 'kernel.bend', 'single.json', 'batch.json']) copy(bridge, file);
+    for (const file of ['bend.lua', 'bend-cli.lua', 'bend-files.lua', 'kernel.bend', 'single.json', 'batch.json']) copy(bridge, file);
     if (existsSync(join(bridge, 'compiler.deflate'))) {
       copy(bridge, 'compiler.deflate', 'disk/compiler.deflate');
       copy(bridge, 'inflate.lua');

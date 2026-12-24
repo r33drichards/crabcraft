@@ -52,17 +52,24 @@ def main():
     add(args.wasmcraft / "dist/wasmcraft.lua")
     if hashlib.sha256(assets["wasmcraft.lua"]).hexdigest() != ENGINE_SHA256:
         raise ValueError("expected WasmCraft bebb0f7c2d13ed9ed2f14bd0efd3484180d5aad9")
-    names = ("compiler.wasm", "compiler.deflate", "bend.lua", "bend-cli.lua", "bend-worker.lua",
+    names = ("compiler.wasm", "compiler.deflate", "bend-full.wasm", "bend-full.deflate",
+             "bendtt.wasm", "bendtt.lua", "bend-files.lua", "proof.bend", "greet.bend", "bend.lua", "bend-cli.lua", "bend-worker.lua",
              "bendnet.lua", "cluster.lua", "inflate.lua", "kernel.bend", "single.json", "batch.json")
     for name in names:
         add(args.bridge / name)
     for name in ("NOTICE", "LICENSE-Bend", "LICENSE-QuickJS", "LICENSE-Emscripten",
-                 "LICENSE-compiler-rt", "LICENSE-musl"):
+                 "LICENSE-compiler-rt", "LICENSE-musl", "LICENSE-Lean", "LICENSES-Lean"):
         add(args.bridge / (name + ".txt"))
-    if zlib.decompress(assets["compiler.deflate"], -15) != assets["compiler.wasm"]:
-        raise ValueError("compressed compiler does not match compiler.wasm")
+    for name in ("compiler", "bend-full"):
+        if zlib.decompress(assets[name + ".deflate"], -15) != assets[name + ".wasm"]:
+            raise ValueError("compressed compiler does not match " + name + ".wasm")
 
-    files = [*names, "wasmcraft.lua", "crb.lua", "crblib.lua", "worker.lua", "gateway.lua"]
+    full = assets["bend-full.deflate"]
+    stream = (ROOT / "tools/bend/bridge/stream.lua.in").read_text()
+    assets["bend-stream.lua"] = (stream.replace("@VERSION@", version)
+                                 .replace("@SIZE@", str(len(full)))
+                                 .replace("@ADLER@", str(zlib.adler32(full))).encode())
+    files = [*names, "bend-stream.lua", "wasmcraft.lua", "crb.lua", "crblib.lua", "worker.lua", "gateway.lua"]
     manifest = "\n".join(
         f'  ["{name}"] = {{{len(assets[name])},{zlib.adler32(assets[name])}}},'
         for name in sorted(files)

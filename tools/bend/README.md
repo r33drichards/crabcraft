@@ -1,18 +1,35 @@
 # Bend 2 for CrabCraft
 
-Compile [Bend 2](https://github.com/bendlang/bend) programs into
-[CrabCraft reactors](../../docs/WIRE.md). Each build includes a typed WIT
-interface and a Lua client that splits batches across workers and combines
-their results.
+Use [Bend 2](https://github.com/bendlang/bend) on a ComputerCraft computer
+or a development machine. Compile supported programs into [CrabCraft
+reactors](../../docs/WIRE.md) and distribute batches across workers. You
+can also check source files and verify proofs with the BendTT kernel.
 
-To compile directly in ComputerCraft, use the
-[v0.5.0 installer](docs/computercraft.md#install). It sets up the compiler,
-WasmCraft and examples in one command. You can then edit and run `.bend`
-files offline or [send the resulting Wasm](docs/computercraft.md#run-the-same-source-on-workers)
-to workers over rednet.
+## Start in ComputerCraft
 
-The setup below builds guests on a development machine. Workers need only
-CrabCraft and WasmCraft.
+For a compact offline client, enable HTTP for installation and run these
+commands from `/` in the CraftOS shell. The example prints `22`.
+
+```text
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.6.0/install.lua
+bend-cli run kernel.bend --args single.json
+```
+
+For local modules, the full Base library, pure evaluation, source emission
+and proof verification, choose the **full** client during installation.
+
+```text
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.6.0/install.lua full
+bend-cli verdict proof.bend
+bend-cli eval greet.bend
+```
+
+The full client downloads the compressed compiler into memory on each
+fresh launch. For offline use, choose `full --disk` or `full --local`.
+Startup can take minutes and CraftOS-PC can need roughly 2 GB of host RAM.
+See the [installation choices](docs/computercraft.md#install),
+[full commands](docs/computercraft.md#full-compiler-commands) and
+[worker setup](docs/computercraft.md#run-the-same-source-on-workers).
 
 ## Setup
 
@@ -33,6 +50,30 @@ Keep the Bend checkout clean. If you already have this revision, set
 `npm ci` installs the pinned [bend-wasm](https://github.com/r33drichards/bend-wasm)
 compiler library and esbuild for packaging the in-game compiler. The host
 CLI also accepts `--bend-root PATH` to override `BEND_ROOT`.
+
+## Check a file and verify a proof on the host
+
+```sh
+node bin/bend-crabcraft.mjs check examples/proof.bend
+```
+
+`check` loads Base and local imports as requested, checks types and rejects
+unfinished definitions and dependencies on unsafe or user-provided foreign
+code. It runs neither the program nor the proof kernel. Hub downloads are
+disabled. A `PROOF.bend` beside a `LAWS.bend` must import those laws.
+
+For an independent verdict, build the [native BendTT executable](bridge/kernel/README.md#build)
+from the same Bend checkout with Lean 4.34.0, then point `BENDTT` at that
+trusted executable. The command below uses the build guide's output path.
+
+```sh
+export BENDTT="$PWD/build/native-bendtt/bendtt"
+node bin/bend-crabcraft.mjs verdict examples/proof.bend
+```
+
+Only a complete elaboration and a successful kernel check produce
+`ALL PROOFS CHECK`. A missing kernel or an unsupported definition fails
+the command. The host CLI does not fetch or build a kernel automatically.
 
 ## Build a guest
 
@@ -62,7 +103,7 @@ For multiple workers, use the generated `kernel-cluster.lua` with
 [deployment guide](docs/crabcraft.md) covers replica placement, HTTP
 distribution, graph inputs, runtime limits and benchmarks.
 
-The compiler supports a [subset of Bend 2](https://github.com/r33drichards/bend-wasm/blob/b168add041cd86f3f6e5c5cdd59265ebc138f4ae/docs/language.md)
+The reactor backend supports a [subset of Bend 2](https://github.com/r33drichards/bend-wasm/blob/b168add041cd86f3f6e5c5cdd59265ebc138f4ae/docs/language.md)
 shared with the browser backend. See the local examples for a
 [recursive traversal](examples/traversal.bend), a [filter](examples/filter.bend)
 and a [Bloom filter](examples/bloom.bend) with a [graph](examples/bloom.json).
@@ -76,6 +117,8 @@ against a different CrabCraft checkout.
 
 - [Wire, schema and cluster tests](docs/crabcraft.md#reproduce-the-tests)
   include Lua 5.4, WasmCraft and CraftOS-PC instructions.
-- [Compiler tests](docs/computercraft.md#reproduce) compare in-game output
-  with the host build and run both disk and compressed installations in
-  CraftOS-PC.
+- [Compiler and installer tests](docs/computercraft.md#reproduce) cover the
+  compact and full profiles. The [image build](docs/computercraft.md#build-the-compiler-image)
+  also requires QuickJS, Emscripten and Lean.
+- Set `BENDTT` as above to include native kernel comparisons. See the
+  [Wasm kernel tests](bridge/kernel/README.md#build) for negative proof cases.

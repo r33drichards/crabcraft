@@ -7,16 +7,19 @@ here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:-build/bridge}"
 sdk="$(em-config EMSCRIPTEN_ROOT)"
 tmp="$(mktemp -d)"
-trap 'rm -f "$tmp/compiler.js"; rmdir "$tmp"' EXIT
+trap 'rm -f "$tmp/compiler.js" "$tmp/full.js"; rmdir "$tmp"' EXIT
 mkdir -p "$(dirname "$out")"
 mkdir "$out"
 node "$here/bundle.mjs" "$tmp/compiler.js"
-"$here/quickjs/build.sh" "$QUICKJS_ROOT" "$tmp/compiler.js" "$out/compiler.wasm"
+node "$here/bundle.mjs" "$tmp/full.js" --full
+"$here/quickjs/build.sh" "$QUICKJS_ROOT" "$tmp/compiler.js" "$out/compiler.wasm" "$tmp/full.js" "$out/bend-full.wasm"
 node --input-type=module - "$out" <<'JS'
 import fs from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
-const file = process.argv[2] + '/compiler';
-fs.writeFileSync(file + '.deflate', deflateRawSync(fs.readFileSync(file + '.wasm'), {level: 9}));
+for (const name of ['compiler', 'bend-full']) {
+  const file = process.argv[2] + '/' + name;
+  fs.writeFileSync(file + '.deflate', deflateRawSync(fs.readFileSync(file + '.wasm'), {level: 9}));
+}
 JS
 cp "$here"/cc/*.lua "$out/"
 {
@@ -26,7 +29,8 @@ cp "$here"/cc/*.lua "$out/"
   echo
   echo 'end'
 } > "$out/cluster.lua"
-cp "$here/../examples/kernel.bend" "$out/"
+cp "$here/../examples/"{kernel,proof,greet}.bend "$out/"
+"$here/kernel/build.sh" "$out"
 echo '{"x":5}' > "$out/single.json"
 echo '{"x":[1,2,3,4,5]}' > "$out/batch.json"
 cp "$here/NOTICE.txt" "$out/"
