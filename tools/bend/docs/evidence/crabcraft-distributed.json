@@ -1,0 +1,758 @@
+{
+  "host": "Linux x86_64",
+  "environment": "CraftOS-PC, one gateway, one client, one slot per worker, new network per run",
+  "rounds": 3,
+  "warmupsPerRun": 2,
+  "measuredCallsPerRun": 7,
+  "timing": "Client os.epoch('utc') around pool.process including sharding, rednet and merge. Excludes setup and verification. Every warmup and trial checked for correct results and one successful RPC to each worker. Peak in flight counts outstanding gateway requests. Aggregate medians pool measured calls across rounds. Speedup uses the one-worker median.",
+  "workloads": {
+    "traversal": {
+      "inputs": 4096,
+      "description": "Integers 1 through 4096. Sum of 3*(x+1), expected 25184256.",
+      "aggregate": [
+        {
+          "workers": 1,
+          "measuredCalls": 21,
+          "medianMs": 57,
+          "speedup": 1.0
+        },
+        {
+          "workers": 2,
+          "measuredCalls": 21,
+          "medianMs": 33,
+          "speedup": 1.727
+        },
+        {
+          "workers": 4,
+          "measuredCalls": 21,
+          "medianMs": 50,
+          "speedup": 1.14
+        }
+      ],
+      "runs": [
+        {
+          "round": 1,
+          "setupMs": 214,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-1": 2
+          },
+          "workers": 1,
+          "requestsPerCall": 1,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            90,
+            56
+          ],
+          "samplesMs": [
+            72,
+            48,
+            48,
+            61,
+            44,
+            68,
+            60
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 60
+        },
+        {
+          "round": 1,
+          "setupMs": 417,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-1": 3,
+            "traversal-bend-c059db817f610cb7-2": 2
+          },
+          "workers": 2,
+          "requestsPerCall": 2,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            48,
+            43
+          ],
+          "samplesMs": [
+            47,
+            41,
+            33,
+            23,
+            28,
+            33,
+            30
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 33
+        },
+        {
+          "round": 1,
+          "setupMs": 839,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-1": 2,
+            "traversal-bend-c059db817f610cb7-3": 3,
+            "traversal-bend-c059db817f610cb7-2": 5,
+            "traversal-bend-c059db817f610cb7-4": 4
+          },
+          "workers": 4,
+          "requestsPerCall": 4,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            30,
+            31
+          ],
+          "samplesMs": [
+            43,
+            50,
+            54,
+            64,
+            55,
+            36,
+            40
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7
+          },
+          "peakInFlight": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "medianMs": 50
+        },
+        {
+          "round": 2,
+          "setupMs": 414,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-1": 2,
+            "traversal-bend-c059db817f610cb7-2": 3
+          },
+          "workers": 2,
+          "requestsPerCall": 2,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            52,
+            35
+          ],
+          "samplesMs": [
+            166,
+            116,
+            85,
+            46,
+            35,
+            37,
+            40
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 46
+        },
+        {
+          "round": 2,
+          "setupMs": 838,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-1": 2,
+            "traversal-bend-c059db817f610cb7-4": 4,
+            "traversal-bend-c059db817f610cb7-2": 5,
+            "traversal-bend-c059db817f610cb7-3": 3
+          },
+          "workers": 4,
+          "requestsPerCall": 4,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            45,
+            40
+          ],
+          "samplesMs": [
+            23,
+            39,
+            33,
+            50,
+            40,
+            32,
+            38
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7
+          },
+          "peakInFlight": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "medianMs": 38
+        },
+        {
+          "round": 2,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-1": 2
+          },
+          "setupMs": 218,
+          "workers": 1,
+          "requestsPerCall": 1,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            123,
+            108
+          ],
+          "samplesMs": [
+            69,
+            59,
+            54,
+            68,
+            63,
+            77,
+            48
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 63
+        },
+        {
+          "round": 3,
+          "setupMs": 871,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-1": 4,
+            "traversal-bend-c059db817f610cb7-3": 3,
+            "traversal-bend-c059db817f610cb7-2": 5,
+            "traversal-bend-c059db817f610cb7-4": 2
+          },
+          "workers": 4,
+          "requestsPerCall": 4,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            104,
+            91
+          ],
+          "samplesMs": [
+            63,
+            66,
+            46,
+            64,
+            62,
+            55,
+            75
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7
+          },
+          "peakInFlight": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "medianMs": 63
+        },
+        {
+          "round": 3,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-1": 2
+          },
+          "setupMs": 209,
+          "workers": 1,
+          "requestsPerCall": 1,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            92,
+            87
+          ],
+          "samplesMs": [
+            46,
+            85,
+            56,
+            52,
+            57,
+            36,
+            43
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 52
+        },
+        {
+          "round": 3,
+          "placements": {
+            "traversal-bend-c059db817f610cb7-2": 2,
+            "traversal-bend-c059db817f610cb7-1": 3
+          },
+          "setupMs": 422,
+          "workers": 2,
+          "requestsPerCall": 2,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            59,
+            42
+          ],
+          "samplesMs": [
+            32,
+            24,
+            43,
+            32,
+            29,
+            29,
+            29
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 29
+        }
+      ]
+    },
+    "fork": {
+      "inputs": 64,
+      "description": "32 pairs of depths 11 and 12. 393152 recursive calls. Each result is 3*2^depth.",
+      "aggregate": [
+        {
+          "workers": 1,
+          "measuredCalls": 21,
+          "medianMs": 546,
+          "speedup": 1.0
+        },
+        {
+          "workers": 2,
+          "measuredCalls": 21,
+          "medianMs": 311,
+          "speedup": 1.756
+        },
+        {
+          "workers": 4,
+          "measuredCalls": 21,
+          "medianMs": 186,
+          "speedup": 2.935
+        }
+      ],
+      "runs": [
+        {
+          "round": 1,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-1": 2
+          },
+          "setupMs": 206,
+          "workers": 1,
+          "requestsPerCall": 1,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            521,
+            641
+          ],
+          "samplesMs": [
+            560,
+            526,
+            466,
+            528,
+            589,
+            569,
+            546
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 546
+        },
+        {
+          "round": 1,
+          "setupMs": 414,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-1": 2,
+            "fork-bend-6c0e3cbd7863a7b1-2": 3
+          },
+          "workers": 2,
+          "requestsPerCall": 2,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            215,
+            258
+          ],
+          "samplesMs": [
+            267,
+            311,
+            343,
+            296,
+            354,
+            307,
+            278
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 307
+        },
+        {
+          "round": 1,
+          "setupMs": 844,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-2": 5,
+            "fork-bend-6c0e3cbd7863a7b1-1": 2,
+            "fork-bend-6c0e3cbd7863a7b1-4": 4,
+            "fork-bend-6c0e3cbd7863a7b1-3": 3
+          },
+          "workers": 4,
+          "requestsPerCall": 4,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            382,
+            240
+          ],
+          "samplesMs": [
+            202,
+            210,
+            219,
+            121,
+            135,
+            160,
+            199
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7
+          },
+          "peakInFlight": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "medianMs": 199
+        },
+        {
+          "round": 2,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-2": 3,
+            "fork-bend-6c0e3cbd7863a7b1-1": 2
+          },
+          "setupMs": 411,
+          "workers": 2,
+          "requestsPerCall": 2,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            304,
+            355
+          ],
+          "samplesMs": [
+            357,
+            289,
+            267,
+            282,
+            280,
+            349,
+            505
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 289
+        },
+        {
+          "round": 2,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-1": 4,
+            "fork-bend-6c0e3cbd7863a7b1-4": 2,
+            "fork-bend-6c0e3cbd7863a7b1-3": 3,
+            "fork-bend-6c0e3cbd7863a7b1-2": 5
+          },
+          "setupMs": 834,
+          "workers": 4,
+          "requestsPerCall": 4,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            207,
+            153
+          ],
+          "samplesMs": [
+            154,
+            175,
+            234,
+            210,
+            211,
+            285,
+            168
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7
+          },
+          "peakInFlight": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "medianMs": 210
+        },
+        {
+          "round": 2,
+          "setupMs": 210,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-1": 2
+          },
+          "workers": 1,
+          "requestsPerCall": 1,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            469,
+            601
+          ],
+          "samplesMs": [
+            577,
+            815,
+            532,
+            511,
+            339,
+            383,
+            436
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 511
+        },
+        {
+          "round": 3,
+          "setupMs": 835,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-3": 3,
+            "fork-bend-6c0e3cbd7863a7b1-4": 4,
+            "fork-bend-6c0e3cbd7863a7b1-2": 5,
+            "fork-bend-6c0e3cbd7863a7b1-1": 2
+          },
+          "workers": 4,
+          "requestsPerCall": 4,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            198,
+            118
+          ],
+          "samplesMs": [
+            234,
+            200,
+            164,
+            186,
+            186,
+            170,
+            175
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7
+          },
+          "peakInFlight": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "medianMs": 186
+        },
+        {
+          "round": 3,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-1": 2
+          },
+          "setupMs": 207,
+          "workers": 1,
+          "requestsPerCall": 1,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            380,
+            550
+          ],
+          "samplesMs": [
+            529,
+            702,
+            771,
+            703,
+            608,
+            415,
+            564
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 608
+        },
+        {
+          "round": 3,
+          "setupMs": 413,
+          "placements": {
+            "fork-bend-6c0e3cbd7863a7b1-2": 2,
+            "fork-bend-6c0e3cbd7863a7b1-1": 3
+          },
+          "workers": 2,
+          "requestsPerCall": 2,
+          "wavesPerCall": 1,
+          "warmupMs": [
+            269,
+            327
+          ],
+          "samplesMs": [
+            341,
+            550,
+            271,
+            279,
+            350,
+            314,
+            349
+          ],
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 341
+        }
+      ]
+    }
+  }
+}

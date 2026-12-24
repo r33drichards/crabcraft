@@ -1,0 +1,15 @@
+{
+  "name": "bend-crabcraft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "bend-crabcraft": "bin/bend-crabcraft.mjs" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=22.18.0" },
+  "dependencies": {
+    "bend-wasm": "https://codeload.github.com/r33drichards/bend-wasm/tar.gz/b168add041cd86f3f6e5c5cdd59265ebc138f4ae"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3"
+  }
+}

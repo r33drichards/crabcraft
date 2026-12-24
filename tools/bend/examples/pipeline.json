@@ -1,0 +1,10 @@
+{
+  "inputs": ["x", "y"],
+  "steps": [
+    {"id": "a", "op": "map", "inputs": ["x"], "fn": "scale"},
+    {"id": "b", "op": "map", "inputs": ["a", "y"], "fn": "product"},
+    {"id": "sums", "op": "scan", "inputs": ["b"], "combine": "add"},
+    {"id": "total", "op": "reduce", "inputs": ["sums"], "combine": "xor"}
+  ],
+  "output": "total"
+}

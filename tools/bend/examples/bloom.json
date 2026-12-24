@@ -1,0 +1,22 @@
+{
+  "inputs": ["keys", "queries", "widths"],
+  "steps": [
+    {"id": "first", "op": "map", "inputs": ["keys"], "fn": "first_probe"},
+    {"id": "second", "op": "map", "inputs": ["keys"], "fn": "second_probe"},
+    {"id": "a", "op": "map", "inputs": ["first"], "fn": "mask"},
+    {"id": "b", "op": "map", "inputs": ["second"], "fn": "mask"},
+    {"id": "i", "op": "map", "inputs": ["first", "widths"], "fn": "index"},
+    {"id": "j", "op": "map", "inputs": ["second", "widths"], "fn": "index"},
+    {"id": "tableA", "op": "scatter", "inputs": ["a", "i"]},
+    {"id": "tableB", "op": "scatter", "inputs": ["b", "j"]},
+    {"id": "table", "op": "map", "inputs": ["tableA", "tableB"], "fn": "merge"},
+    {"id": "left", "op": "map", "inputs": ["queries"], "fn": "first_probe"},
+    {"id": "right", "op": "map", "inputs": ["queries"], "fn": "second_probe"},
+    {"id": "u", "op": "map", "inputs": ["left", "widths"], "fn": "index"},
+    {"id": "v", "op": "map", "inputs": ["right", "widths"], "fn": "index"},
+    {"id": "wordA", "op": "gather", "inputs": ["table", "u"]},
+    {"id": "wordB", "op": "gather", "inputs": ["table", "v"]},
+    {"id": "hits", "op": "map", "inputs": ["wordA", "left", "wordB", "right"], "fn": "contains"}
+  ],
+  "output": "hits"
+}
