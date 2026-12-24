@@ -32,6 +32,8 @@ Workloads can call each other by name through the mesh (`crabcraft.call`).
 scaffolds a complete guest from a WIT file in Rust, Go, C++, or TypeScript
 (`cargo run -p crabgen -- new my-mod --lang go`); you write one impl file.
 
+Try the [two-client IRC demo](demo/irc/) for a stateful C++ reactor with a ComputerCraft chat client and a simulated cluster test.
+
 ## In-game quickstart
 
 Gateway (computer + modem):

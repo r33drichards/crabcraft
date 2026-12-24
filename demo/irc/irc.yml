@@ -1,0 +1,4 @@
+name: irc
+wasm: file:irc.wasm
+kind: reactor
+schema: irc.json

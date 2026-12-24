@@ -1,0 +1,6 @@
+package crab:irc@0.1.0;
+interface server {
+  connect: func() -> u32;
+  exchange: func(id: u32, line: string) -> string;
+}
+world irc { export server; }
