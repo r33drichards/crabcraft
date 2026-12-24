@@ -1,0 +1,37 @@
+0.04 #0 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.03 #1 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.03 #2 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.03 #3 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.04 #4 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.04 #5 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+2.80 #0 gateway 'gw' up on protocol 'crabcraft' - control
+2.80 #0 loop every 5s
+2.80 #0 (no monitor attached - dashboard off)
+3.08 #0 [     0s] worker 1 (worker-1) registered with 1
+3.08 #0 slot(s)
+3.04 #1 worker: no gateway answered lookup 1/6
+3.04 #1 worker: gateway is #0
+3.04 #1 worker 'worker-1' up: 1 slot(s), gateway #0
+4.23 #0 [     1s] deploy 'sqlite' (reactor) registered
+4.23 #0 [     1s] reconcile: assigning 'sqlite' -> worker 1
+4.23 #0 slot slot1
+6.70 #1 worker: 'sqlite' transpiled 1545 fns in slot1
+6.70 #1 (1.9s)
+8.07 #1 worker: 'sqlite' (reactor) warm in slot1 (1.4s)
+8.25 #0 [     5s] deploy 'clojure' (command) registered
+8.26 #0 [     5s] worker 4 (worker-4) registered with 1
+8.26 #0 slot(s)
+8.06 #2 sqlite running on worker 1
+8.06 #2 /crb deploy clojure.yml -> deployed 'clojure' (command)
+7.77 #4 worker: gateway is #0
+7.77 #4 worker 'worker-4' up: 1 slot(s), gateway #0
+12.80 #0 [    10s] reconcile: assigning 'clojure' -> worker
+12.80 #0 4 slot slot1
+19.35 #4 worker: 'clojure' transpiled 4932 fns in slot1
+19.35 #4 (6.0s)
+19.35 #4 worker: 'clojure' (command) ready in slot1
+20.12 #2 clojure running on worker 4
+20.12 #2 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+20.13 #2 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+59.37 #2 Clojure result 42
+59.37 #2 PASS command

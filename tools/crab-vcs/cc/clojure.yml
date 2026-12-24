@@ -1,0 +1,5 @@
+name: clojure
+kind: command
+wasm: file:cljw-cc.wasm
+args:
+  - "-"
