@@ -318,6 +318,23 @@ and license files. Keep the notices with redistributed images.
 uses the Node CLI. For host verdicts, set `BENDTT` to a separately built
 native executable. The in-game `bendtt.wasm` runs under WasmCraft.
 
+## Compare proof verification with native Bend
+
+After building both compiler profiles and the [native Lean executable](../bridge/kernel/README.md#build),
+set `BEND_ROOT`, `BEND_BRIDGE_ROOT` and `BENDTT`. From `tools/bend`, run
+
+```sh
+node --stack-size=4400 tools/proof-parity.mjs
+```
+
+This runs each top-level file in the pinned upstream `tests/proof` directory
+in a fresh Wasm instance on Node. It compares accept and reject outcomes
+with the native path for every file that fits. In v0.6.0, 68 proofs passed,
+37 files were rejected and two large examples exceeded the portable
+compiler's resources. Those examples, `model_order.bend` and
+`nat_literal_unfolds.bend`, receive no verdict. This comparison tests the
+compiler and kernel images separately from the CraftOS-PC installation test.
+
 ## Simulated cluster benchmark
 
 These measurements predate the move to `tools/bend`. The original reports
