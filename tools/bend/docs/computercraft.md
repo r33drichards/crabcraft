@@ -1,33 +1,62 @@
 # Compile Bend on a ComputerCraft computer
 
-The client checks a `.bend` file and compiles it into a CrabCraft Wasm
-reactor. After installation you can edit and run programs offline, or
-distribute a batch to workers over rednet.
+Use the **compact client** to build and run CrabCraft reactors, including
+batches spread across workers. Choose the **full client** for local modules,
+the complete pinned Base library, pure evaluation, source generation and
+BendTT verification. Both clients use the same reactor backend.
 
 ## Install
 
-On the client, enable HTTP and run this command in the CraftOS shell from
-`/`. You can [compile locally](#compile-and-run) with just this computer.
+Enable HTTP for installation and run one installer command from `/` in
+the CraftOS shell. For the default compact client, run
 
 ```text
-wget run https://github.com/r33drichards/crabcraft/releases/download/v0.5.0/install.lua
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.6.0/install.lua
 ```
 
-The default client installation puts `compiler.deflate`, WasmCraft, `crb`,
-`crblib.lua`, the client scripts and examples in `/`. It prints demo
-commands and the computer ID you need for workers. To put the uncompressed
-compiler on a mounted disk at `/disk/compiler.wasm`, append `client --disk`
-to the install command. Allow 1.7 MB free on the disk.
+To try the full compiler on a computer with limited disk space, run
 
-Rerunning the installer keeps edited examples, reuses identical files and
-refuses to overwrite conflicting managed files. It leaves `startup.lua`
-untouched. Without HTTP, use the [manual installation](#manual-installation).
+```text
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.6.0/install.lua full
+```
+
+Choose the ending of the installer command according to your storage and
+network. For example, replace `full` with `full --disk` for an offline
+full client with a mounted drive.
+
+| Installer arguments | Where the compiler lives | HTTP after installation |
+| --- | --- | --- |
+| None or `client` | Compressed `/compiler.deflate` on the computer | Offline |
+| `client --disk` | Uncompressed `/disk/compiler.wasm` on a writable disk with about 2 MB free | Offline |
+| `full` | `bend-stream.lua` fetches `bend-full.deflate` into RAM each time the compiler loads in a fresh process | Required |
+| `full --disk` | `/disk/bend-full.deflate` on a writable disk with about 5 MB free | Offline |
+| `full --local` | `/bend-full.deflate` on the computer with about 6 MB free for the installation | Offline |
+
+The full client stores the proof kernel on the computer in all three modes.
+Allow room on the computer for the runtime, scripts, examples and your own
+files even when using a disk. Check `fs.getFreeSpace("/")` and
+`fs.getFreeSpace("/disk")` in the Lua prompt. Server quotas vary.
+
+The online loader checks the pinned release download's size and checksum
+before decompression. Source files stay on the client. Each CraftOS CLI
+launch starts a fresh process. [Reuse a compiler in Lua](#reuse-a-compiled-program-in-lua)
+to share the loaded image across calls.
+
+**Plan for startup and memory use.** Loading the full compiler can take
+minutes. CraftOS-PC may need roughly 2 GB of host RAM. The server or
+emulator can run out of memory or hit its watchdog before a large job
+finishes. A compressed image saves disk space and still expands in RAM.
+
+The installer prints the client ID and example commands. Rerunning it
+preserves edited examples, reuses identical files and leaves `startup.lua`
+untouched. If it reports a conflicting managed file or compiler image,
+back it up and move it out of the search path before changing profiles or
+versions. Without HTTP, use [manual installation](#manual-installation).
 
 ## Compile and run
 
-The installer includes `kernel.bend`, `single.json` and `batch.json`. For a
-manual installation, copy these from the package to the client. The example
-computes `3*x + 7`. From `/` in the CraftOS shell, run
+Both profiles include [kernel.bend](../examples/kernel.bend), `single.json`
+and `batch.json`. The example computes `3*x + 7`. Run these from `/`.
 
 ```text
 bend-cli run kernel.bend --args single.json
@@ -39,7 +68,7 @@ The first command prints `22` for `{"x":5}`. The second prints
 `[10,13,16,19,22]` for `{"x":[1,2,3,4,5]}`. The third writes
 `kernel.wasm`, `kernel.wit`, `kernel.json` and `kernel.yml` to a **new**
 directory. These are [standard CrabCraft files](crabcraft.md#build-and-deploy).
-Edit the source on the computer and run the command again to compile your changes.
+Edit the source and run the command again to compile your changes.
 
 The default entry is `kernel`. For a closed program such as
 [answer.bend](../examples/answer.bend), use `bend-cli run answer.bend --entry main`.
@@ -49,6 +78,80 @@ otherwise. Scalar parameters are named `x`, `y`, `z`, `w` in order.
 For a graph, supply a JSON plan with `--graph` and use the parameter names
 in the emitted WIT. Pass JSON arguments by filename.
 
+## Full compiler commands
+
+The full installer also provides [proof.bend](../examples/proof.bend) and
+[greet.bend](../examples/greet.bend). Try the following in CraftOS.
+
+```text
+bend-cli check proof.bend
+bend-cli verdict proof.bend
+bend-cli eval greet.bend
+bend-cli emit kernel.bend --out kernel.mjs
+bend-cli run kernel.bend --args single.json --verdict
+```
+
+| Command | Result |
+| --- | --- |
+| `check` | Type-checks the source and its imports. Rejects holes, unfilled laws and dependencies on unsafe or user-supplied foreign definitions. Runs no kernel. |
+| `verdict` | Requires complete BendTT elaboration and checks it in the separate [Lean-generated Wasm kernel](../bridge/kernel/README.md). Only success prints `ALL PROOFS CHECK`. |
+| `eval` | Normalizes a pure `main` definition. The greeting example prints `"Hello, ComputerCraft!"`. |
+| `call` | Calls a pure compiled export in QuickJS. The default entry is `main`. Arguments are positional and the result must be representable in JSON. |
+| `emit` | Writes a new file. Choose `.c`, `.js`, `.mjs` or `.bendtt` by the output extension. |
+
+For example, save `[5]` as `args.json` and run
+`bend-cli call kernel.bend --entry kernel --args args.json` to print `22`.
+This command takes a JSON array. The reactor commands use the named
+argument objects shown in [Compile and run](#compile-and-run).
+
+You can also write `bend-cli proof.bend --check-only`,
+`bend-cli proof.bend --verdict`, `bend-cli greet.bend` or
+`bend-cli kernel.bend -o kernel.mjs`. Choose a fresh output path for each
+emission.
+
+### Require verification before a build or run
+
+Add `--verdict` to `run`, `build`, `eval`, `call` or `emit`. The CLI
+checks the source and its imported definitions before executing the
+requested action. A failed check, unsupported definition, missing kernel
+or resource error stops that action. Use `--kernel PATH` with a verdict
+to select a trusted kernel explicitly. Otherwise the loader tries
+`bendtt.wasm` and then `/disk/bendtt.wasm`.
+
+An ordinary `emit` to `.bendtt` can report definitions outside the kernel's
+scope and write a partial book. Use `verdict` for a source-level proof.
+That verdict covers the elaborated Bend declarations. Graph JSON, generated
+machine code, worker scheduling and the Wasm runtime are outside its scope.
+
+### Import local modules
+
+Keep dependencies under the directory containing the entry file. For
+example, put this definition in `lib/step.bend`.
+
+```bend
+import Base
+
+def bump(n: U32) -> U32:
+  U32.inc(n)
+```
+
+Save this entry as `main.bend` and run `bend-cli eval main.bend` to print `42`.
+
+```bend
+import Base
+import ./lib/step.bend as Step
+
+def main() -> U32:
+  Step.bump(41)
+```
+
+The CLI gathers leading imports recursively. Aliases are local to each file.
+A nested module may use `../` to reach a sibling inside the entry directory.
+Cycles, duplicate aliases, absolute paths, hub packages and paths that leave
+that directory are rejected. If `PROOF.bend` has a sibling `LAWS.bend`,
+it must import the laws. In Lua, `require("bend-files").read(path)` returns
+the `source`, entry `file` and optional `files` map for the same project.
+
 ## Run the same source on workers
 
 Use a trusted modem network. The client and gateway must each be able to
@@ -56,14 +159,14 @@ reach every worker. Stop any existing daemons before installing. On the
 **gateway** computer, run
 
 ```text
-wget run https://github.com/r33drichards/crabcraft/releases/download/v0.5.0/install.lua gateway gw
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.6.0/install.lua gateway gw
 ```
 
 On **each worker**, replace `4` with the computer ID printed during client
 installation. Run `id` on the client to check it.
 
 ```text
-wget run https://github.com/r33drichards/crabcraft/releases/download/v0.5.0/install.lua worker 4 gw
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.6.0/install.lua worker 4 gw
 ```
 
 These commands start the gateway and workers immediately. The optional
@@ -86,10 +189,9 @@ authenticate senders. See
 
 ### Reuse a compiled program in Lua
 
-Each CLI launch starts a new compiler. Keep a Lua program running to reuse
-it and amortize the load and compile cost. The CLI leaves deployments warm.
-Changing the source can create a new deployment that needs free slots.
-Use `pool.remove()` when finished with a build, including any shared users
+Keep a Lua program running to reuse the compiler and the compiled reactor.
+The CLI leaves deployments warm. Changing the source can create a new
+deployment that needs free slots. Use `pool.remove()` when finished with a build, including any shared users
 of the same replicas.
 
 ```lua
@@ -99,7 +201,7 @@ local h = assert(fs.open("kernel.bend", "rb"))
 local source = h.readAll()
 h.close()
 local app = bend.compile(source, {name="kernel", entry="kernel"})
-assert(bend.run(app, "run", {x=5}) == 22) -- offline
+assert(bend.run(app, "run", {x=5}) == 22) -- local reactor
 
 local pool, transfer = bend.deploy(app, "gw", {maxWorkers=2})
 print("Installed", transfer.installed, "Reused", transfer.reused)
@@ -115,75 +217,92 @@ reactor per call. `bend.deploy` returns the [distributed pool](crabcraft.md#auto
 and transfer counts. A scalar call uses one worker. Use `pool.process` for
 parallel batches. Deploy again to publish to newly joined workers.
 
+With the full compiler, the same Lua instance can verify and compile
+a project. Keep `project.files` alongside the entry when you pass options.
+
+```lua
+local bend = require("bend")
+local files = require("bend-files")
+local proof = files.read("proof.bend")
+assert(bend.verdict(proof.source, proof))
+local app = files.read("kernel.bend")
+app.name, app.entry = "kernel", "kernel"
+assert(bend.verdict(app.source, app))
+local reactor = bend.compile(app.source, app)
+assert(bend.run(reactor, "run", {x=5}) == 22)
+```
+
 ## Manual installation
 
-Copy the files below from a [built package](#build-the-compiler-image) and the Lua runtimes. Start from
-the filesystem root on each computer. Only the client needs the compiler.
+Use the [v0.6.0 release assets](https://github.com/r33drichards/crabcraft/releases/tag/v0.6.0)
+or a [built package](#build-the-compiler-image) with the runtime files below.
+Place files at the filesystem root unless another path is shown. Rename
+`wasmcraft.lua`, `gateway.lua`, `worker.lua` and `crb.lua` to remove the
+`.lua` extension. Keep the extension on the other scripts.
 
-| Computer | Files at the filesystem root |
+| Computer | Files |
 | --- | --- |
-| Client | `bend.lua`, `bend-cli.lua`, `crblib.lua`, `wasmcraft`, and one compiler image as described below |
-| Client using workers | Also `cluster.lua` and `bendnet.lua` |
-| Gateway | Stock `gateway` |
-| Each worker | Stock `worker`, `wasmcraft`, `bend-worker.lua` and `bendnet.lua` |
+| Every client | `bend.lua`, `bend-cli.lua`, `bend-files.lua`, `crblib.lua`, `wasmcraft`, `crb`, `cluster.lua` and `bendnet.lua` |
+| Compact client | Also `compiler.deflate` and `inflate.lua`, or just the raw `/disk/compiler.wasm` image |
+| Full offline client | Also `inflate.lua`, `bendtt.lua`, `bendtt.wasm` and `bend-full.deflate` at `/` or `/disk` |
+| Gateway | `gateway` |
+| Each worker | `worker`, `wasmcraft`, `bend-worker.lua` and `bendnet.lua` |
 
-Choose **one** compiler image. The sizes below are for the current
-`tools/bend` package. Check your own build before copying files.
+Copy `kernel.bend`, `single.json`, `batch.json` and, for the full client,
+`proof.bend` and `greet.bend` to run the examples. For a local build,
+get the CrabCraft scripts from [dist](../../../dist/) and `wasmcraft.lua`
+from the [pinned WasmCraft checkout](https://github.com/r33drichards/wasmcraft/tree/bebb0f7c2d13ed9ed2f14bd0efd3484180d5aad9/dist).
 
-* **Disk drive.** Put `compiler.wasm` on the disk as `/disk/compiler.wasm`.
-  The image needs 1,617,031 bytes. Check `fs.getFreeSpace("/disk")`
-  before copying. Disk limits depend on the server. If the mount is
-  `/disk2`, pass `--compiler /disk2/compiler.wasm`.
-* **Compact installation.** Put `compiler.deflate` and `inflate.lua` at the
-  client root. The 659,213-byte compressed image expands directly in memory.
-  This also works with `/disk/compiler.deflate` and a local `inflate.lua`.
-  Allow extra space for the Lua runtimes, your sources and any saved builds.
-
-The search order is `compiler.wasm`, `/disk/compiler.wasm`,
-`compiler.deflate`, `/disk/compiler.deflate`. Use the explicit path option
-when several images are installed. Treat compiler disks as executable code.
-
-Get `crblib.lua`, `worker.lua` and `gateway.lua` from
-[this repository's dist directory](../../../dist/) and `wasmcraft.lua` from
-[WasmCraft](https://github.com/r33drichards/wasmcraft/tree/bebb0f7c2d13ed9ed2f14bd0efd3484180d5aad9/dist).
-Drop the `.lua` suffix from `wasmcraft`, `worker` and `gateway`. On an
-HTTP-enabled client these commands install the two runtime files used
-for the benchmarks.
-
-```text
-wget https://raw.githubusercontent.com/r33drichards/crabcraft/e869cd19c4d0914d3a0c5b995fd1ce8420b61c22/dist/crblib.lua crblib.lua
-wget https://raw.githubusercontent.com/r33drichards/wasmcraft/bebb0f7c2d13ed9ed2f14bd0efd3484180d5aad9/dist/wasmcraft.lua wasmcraft
-```
+Use one trusted image per client. The compiler looks first for a full
+image on the computer, including `bend-stream.lua`, then a full image on
+`/disk`, then a compact image. Both raw `.wasm` and compressed `.deflate`
+files work. Choose a different mount or image with
+`--compiler /disk2/bend-full.deflate` or `bend.load(path)`. The streaming
+loader comes from the release packaging step.
 
 ## Scope and implementation
 
-* The bridge supports single-file programs in the
+* The compact compiler accepts single-file programs importing `Base`.
+  Its [selected declarations](../bridge/bundle.mjs) cover the supported
+  U32, Bool, Nat, List and Array operations.
+* The full compiler includes the pinned Bend checker, complete Base library,
+  local module loader and upstream backends. Use trusted source. In-game
+  evaluation does not execute host I/O, foreign implementations or user
+  imports of C and JavaScript. Emitting source for a supported program is
+  separate from compiling or executing that output on another host.
+* In both profiles `run` and `build` target the
   [Bend graph subset](https://github.com/r33drichards/bend-wasm/blob/b168add041cd86f3f6e5c5cdd59265ebc138f4ae/docs/language.md).
-  The only import is `Base`. Its [selected declarations](../bridge/bundle.mjs)
-  cover the supported U32, Bool, Nat, List and Array operations. Arbitrary
-  packages, relative imports, I/O and foreign implementations are outside this
-  target. Use trusted source files.
-* The UTF-8 JSON request including escapes and graph is limited to 65,536
-  bytes. The reactor supports up to 4,096 items per local call. The pool can
-  split larger vectors. Rednet uploads are bounded to 256 KiB per reactor.
-* The compiler has 32 MiB of Wasm linear address space. The Lua VM also
-  stores decoded instructions, generated Lua and tables of memory bytes.
-  Host heap use can substantially exceed 32 MiB. Test your server's available
-  memory and watchdog with your workload.
-* A [QuickJS snapshot](../bridge/quickjs/README.md) contains the pinned
-  checker, the parsed Base subset and the same lowering, optimizer, reactor
-  emitter and distribution planner as the Node target. The build checks the
-  full upstream Base once. A fresh book is checked for each source.
-  The compiler has no imports. Its only exports are `memory`, `bend_alloc`
-  and `bend_compile`. WasmCraft restores its active data in chunks, then
-  runs the compiler and emitted reactor as separate instances.
+  A program can pass `check` or `eval` and still fall outside the reactor
+  backend. The reactor accepts up to 4,096 items per local call. The pool
+  can split larger vectors. Uploads are limited to 256 KiB per reactor.
+* The compiler request limit is 64 KiB for compact and 256 KiB for full.
+  The limit includes UTF-8 JSON escaping, imported sources, graph and any
+  other compiler options. The kernel separately accepts up to 256 KiB of
+  elaborated BendTT text. A small source can exceed this limit after
+  elaboration.
+* Each compiler image uses 64 MiB of Wasm linear memory. The proof kernel
+  uses 32 MiB. Generated Lua, decoded instructions and tables of bytes
+  use additional host memory. Large computations can exhaust memory,
+  stack or execution time even when the input fits. See the
+  [kernel's runtime limits](../bridge/kernel/README.md#what-runs-in-wasm).
+
+The build saves the initialized QuickJS compiler as a Wasm snapshot.
+Each request checks a fresh book. WasmCraft restores the image in chunks
+and runs the compiler, proof kernel and generated reactors in separate
+instances. The compiler exports `memory`, `bend_alloc` and `bend_compile`
+and has no Wasm imports.
 
 ## Build the compiler image
 
-Package the toolchain once on a development computer. Follow the
-[Node and Bend setup](../README.md#setup) and activate Emscripten SDK
-5.0.7. The snapshotter checks the SDK's Wasm layout. In Bash, from
-`tools/bend` with `BEND_ROOT` set, choose a new output directory and run
+For a development build, complete the [Node and Bend setup](../README.md#setup)
+first. Run commands in `tools/bend` with `BEND_ROOT` set. Use Bash,
+Python 3, `sha256sum`, an activated Emscripten SDK 5.0.7 and the official
+[Lean 4.34.0 release](https://github.com/leanprover/lean4/releases/tag/v4.34.0)
+on `PATH`. Keep Lean's headers, sources and licenses in its installation
+tree. The scripts check the compiler layout, the Lean version and the
+pinned kernel source.
+
+Use a clean QuickJS checkout and choose a new output directory.
 
 ```sh
 export QUICKJS_ROOT="$PWD/../../../quickjs"
@@ -192,19 +311,21 @@ git -C "$QUICKJS_ROOT" checkout 6daaa0f12ac4614ffe81376f6f86cc962d4693e7
 bridge/build.sh build/bridge
 ```
 
-The package contains both images, the Lua programs, a runnable example and
-license notices. Keep the notices with redistributed images. Install only
-the files needed on each computer.
+The package includes raw and compressed compact and full compiler images,
+the [BendTT kernel](../bridge/kernel/README.md), Lua scripts, examples
+and license files. Keep the notices with redistributed images.
+[Host-side checking](../README.md#check-a-file-and-verify-a-proof-on-the-host)
+uses the Node CLI. For host verdicts, set `BENDTT` to a separately built
+native executable. The in-game `bendtt.wasm` runs under WasmCraft.
 
 ## Simulated cluster benchmark
 
 These measurements predate the move to `tools/bend`. The original reports
 are from [bend-wasm at 3b6df0c](https://github.com/r33drichards/bend-wasm/tree/3b6df0c4da266a98c506dbb8ccf50d5dbaa552ee),
 with [CrabCraft at e869cd1](https://github.com/r33drichards/crabcraft/tree/e869cd19c4d0914d3a0c5b995fd1ce8420b61c22)
-and the WasmCraft revision in the installation instructions.
-That compiler image occupied 1,607,667 bytes on disk or 659,007 bytes
-compressed. The compact client with runtimes and all three benchmark
-sources used 899,811 logical bytes in the simulator.
+and the WasmCraft revision in the installation instructions. They describe
+the earlier compact compiler. Full compiler startup and proof checking
+are outside this benchmark.
 
 CraftOS-PC 2.8.4, reporting ComputerCraft 1.116.1, booted a client, a
 gateway and two single-slot workers with simulated modems. The client loaded
@@ -241,12 +362,31 @@ Use the [CraftOS-PC setup](crabcraft.md#craftos-pc-cluster) and set
 `WASMCRAFT_ROOT` as in the [Lua setup](crabcraft.md#lua-cluster).
 Tests and simulations default to this CrabCraft checkout. Set
 `CRABCRAFT_ROOT` to point at another checkout if needed.
-Run one emulator at a time. The build and parity tests use Node on the host.
-The benchmark uses Python to start the simulation and verify traces.
+Set `BEND_ROOT` as in the [host setup](../README.md#setup)
+and optionally [set `BENDTT`](../README.md#check-a-file-and-verify-a-proof-on-the-host). Run the compiler and kernel tests with
+the package built above.
 
 ```sh
 export BEND_BRIDGE_ROOT="$PWD/build/bridge"
-LUA=lua5.4 node --test test/bridge*.test.mjs test/bendnet.test.mjs test/inflate.test.mjs
+LUA=lua5.4 node --test test/bridge*.test.mjs test/full.test.mjs test/modules.test.mjs \
+  test/native-check.test.mjs test/upstream-backends.test.mjs test/bendnet.test.mjs \
+  test/inflate.test.mjs bridge/kernel/kernel.test.mjs
+```
+
+To exercise the release installer, set `CRAB_RELEASE_DIR` to a local
+directory containing `install.lua` and its matching release assets. The
+Lua test and the CraftOS-PC installer simulations serve these files
+locally. Run one emulator at a time.
+
+```sh
+LUA=lua5.4 node --test test/install.test.mjs
+python3 tools/install-sim.py "$CRAB_RELEASE_DIR"
+python3 tools/install-sim.py "$CRAB_RELEASE_DIR" --full
+```
+
+The compact benchmark uses Python to start the simulation and verify traces.
+
+```sh
 python3 tools/bend-bridge-sim.py "$BEND_BRIDGE_ROOT" --disk --out disk.json --raw disk-log.json
 python3 tools/bend-bridge-sim.py "$BEND_BRIDGE_ROOT" --compressed --out compact.json --raw compact-log.json
 ```

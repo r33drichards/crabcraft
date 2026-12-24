@@ -2,7 +2,7 @@
 local lib = require("crblib")
 local wc = assert(loadfile("wasmcraft"))()
 local unpack = table.unpack or unpack
-local compiler, metadata
+local compiler, metadata, reset
 local M = {}
 
 local function instantiate(bytes)
@@ -38,6 +38,27 @@ local function pause()
   end
 end
 
+-- WasmCraft stores bytes in memory.b. A dense Lua table for the full
+-- snapshot would need tens of millions of entries. Keep its original
+-- pages as immutable strings and store only the current request's writes.
+local function overlay(memory, data)
+  local pageSize, pages = 4096, {}
+  for _,seg in ipairs(data) do
+    assert(seg.mode == "active" and seg.offset[1].op == "i32.const", "invalid compiler segment")
+    local base = seg.offset[1].v
+    local page = base / pageSize
+    assert(base >= 0 and base % pageSize == 0 and #seg.bytes == pageSize and not pages[page]
+      and base + pageSize <= memory:bytelen(), "invalid compiler page")
+    pages[page] = seg.bytes
+  end
+  local mt = {__index=function(_,addr)
+    local page = pages[math.floor(addr/pageSize)]
+    if page then return page:byte(addr%pageSize+1) or 0 end
+    return 0
+  end}
+  return function() memory.b = setmetatable({}, mt) end
+end
+
 -- The compiler image contains only ordered, constant active segments and
 -- no start function. Populate them in address order so Lua can grow the
 -- backing table as a dense array. Yield between chunks for CC's watchdog.
@@ -48,7 +69,13 @@ local function restore(bytes)
   assert(not module.start, "unexpected compiler start function")
   module.datas = {}
   local inst = wc.instantiate(module, {}, {mode="transpile"})
+  if #bytes > 4194304 then
+    local fresh = overlay(inst.memory, data)
+    fresh()
+    return inst, fresh
+  end
   local memory, pos, last = inst.memory, 0, 0
+  local start = os.clock()
   for _,seg in ipairs(data) do
     assert(seg.mode == "active" and seg.offset[1].op == "i32.const", "invalid compiler segment")
     local base = seg.offset[1].v
@@ -66,7 +93,10 @@ local function restore(bytes)
       end
       pos = pos + n
       if pos - last >= 65536 then
-        pause()
+        if os.clock() - start >= 0.5 then
+          pause()
+          start = os.clock()
+        end
         last = pos
       end
     end
@@ -77,32 +107,91 @@ end
 
 function M.load(path)
   if not path then
-    for _,candidate in ipairs({"compiler.wasm", "/disk/compiler.wasm", "compiler.deflate", "/disk/compiler.deflate"}) do
+    for _,candidate in ipairs({"bend-full.wasm", "bend-full.deflate", "bend-stream.lua",
+                               "/disk/bend-full.wasm", "/disk/bend-full.deflate",
+                               "compiler.wasm", "/disk/compiler.wasm", "compiler.deflate", "/disk/compiler.deflate"}) do
       if fs.exists(candidate) then path = candidate break end
     end
     assert(path, "place compiler.wasm on this computer or /disk, or specify its path")
   end
   if metadata and path == metadata.path then return metadata end
-  local f = assert(fs.open(path, "rb"))
-  local bytes = f.readAll()
-  f.close()
+  local bytes
+  local online = path == "bend-stream.lua"
+  if online then
+    bytes = require("bend-stream")()
+  else
+    local f = assert(fs.open(path, "rb"))
+    bytes = f.readAll()
+    f.close()
+  end
   local size = #bytes
-  if path:match("%.deflate$") then bytes = require("inflate")(bytes) end
-  compiler = restore(bytes)
-  metadata = {path=path, bytes=#bytes, diskBytes=size, memoryBytes=compiler.memory:bytelen()}
+  if online or path:match("%.deflate$") then bytes = require("inflate")(bytes, 32 * 1024 * 1024) end
+  compiler, reset = restore(bytes)
+  -- Probe the maximum request size. Both profiles retain the same ABI.
+  local full = compiler:call("bend_alloc", 262144) > 0
+  metadata = {path=path, bytes=#bytes, diskBytes=size, memoryBytes=compiler.memory:bytelen(), full=full}
   return metadata
 end
 
-function M.compile(source, opts)
+local function request(mode, source, opts)
   opts = opts or {}
-  local input = lib.json.encode({source=source, entry=opts.entry, name=opts.name,
-    graph=opts.graph, optimize=opts.optimize})
-  assert(#input <= 65536, "compiler request exceeds 65536 bytes")
   if not compiler then M.load() end
-  local ptr = write(compiler, "bend_alloc", input)
-  local reply = read(compiler, compiler:call("bend_compile", ptr, #input))
-  local result = lib.json.decode(reply)
+  assert(mode == "reactor" or metadata.full, "This command requires the full Bend compiler image")
+  local input = lib.json.encode({mode=mode, source=source, file=opts.file, files=opts.files,
+    entry=opts.entry, name=opts.name, graph=opts.graph, optimize=opts.optimize, args=opts.args})
+  local limit = metadata.full and 262144 or 65536
+  assert(#input <= limit, "compiler request exceeds " .. limit .. " bytes")
+  -- The snapshot build checks that the stack pointer is the only
+  -- mutable global. After a completed call discard the working heap.
+  if reset then reset() end
+  local ok, result = pcall(function()
+    local ptr = write(compiler, "bend_alloc", input)
+    local reply = read(compiler, compiler:call("bend_compile", ptr, #input))
+    return lib.json.decode(reply)
+  end)
+  if not ok then
+    -- A trap may leave the Wasm stack pointer partway through a call.
+    compiler, metadata, reset = nil, nil, nil
+    error(result, 0)
+  end
   if result.error then error(result.error, 0) end
+  return result
+end
+
+function M.check(source, opts)
+  local result = request("check", source, opts)
+  assert(result.checked == true, "missing Bend checker result")
+  return result
+end
+
+-- The TypeScript elaborator only prepares the input. A missing kernel,
+-- invalid response or rejected term must never count as a proof.
+function M.verdict(source, opts)
+  local result = request("verdict", source, opts)
+  assert(type(result.text) == "string" and #result.text > 0, "missing BendTT input")
+  local verify = require("bendtt").load(opts and opts.kernel)
+  local pass, why = verify(result.text)
+  assert(pass == true, why or "BendTT kernel failed")
+  return true
+end
+
+function M.emit(source, format, opts)
+  assert(format == "js" or format == "mjs" or format == "c" or format == "bendtt", "unsupported output format")
+  local result = request(format, source, opts)
+  return assert(result.text, "missing compiler output"), result.oos
+end
+
+function M.eval(source, opts)
+  return (assert(request("eval", source, opts).text, "missing normal form"))
+end
+
+function M.call(source, opts)
+  local result = request("call", source, opts)
+  return result.value, result.text
+end
+
+function M.compile(source, opts)
+  local result = request("reactor", source, opts)
   local bytes, parts = result.bytes, {}
   for i=1,#bytes,128 do
     parts[#parts+1] = string.char(unpack(bytes, i, math.min(i+127, #bytes)))

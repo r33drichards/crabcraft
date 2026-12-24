@@ -43,14 +43,33 @@ Try the [two-client IRC demo](demo/irc/) for a stateful C++ reactor with a Compu
 
 ## Try Bend 2 on one computer
 
-On an HTTP-enabled ComputerCraft computer, run these commands from `/`.
-The first installs the compiler and examples. The second compiles a Bend
-program to Wasm locally and prints `22`. No modem is needed.
+Run one installer from `/` in an HTTP-enabled CraftOS shell. Choose the
+**full client** for the complete Base library, local modules, pure Bend
+programs and independent proof verification. The compiler loads into RAM
+over HTTPS on each launch. Append `--disk` to keep it on a mounted drive
+with 5 MB free for offline use.
 
 ```text
-wget run https://github.com/r33drichards/crabcraft/releases/download/v0.5.0/install.lua
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.6.0/install.lua full
+bend-cli check proof.bend
+bend-cli verdict proof.bend
+bend-cli eval greet.bend
+```
+
+Only `verdict` rechecks the elaborated book in the [BendTT kernel](tools/bend/bridge/kernel/README.md).
+Add `--verdict` to a full-client run or build to require that check first.
+
+The **compact client** fits on a fresh 1 MB computer. It compiles
+supported kernels and runs them offline. The example prints `22`.
+
+```text
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.6.0/install.lua
 bend-cli run kernel.bend --args single.json
 ```
+
+Both clients use the [same graph subset](tools/bend/docs/computercraft.md#scope-and-implementation)
+for distributed Wasm. Read the [installation guide](tools/bend/docs/computercraft.md#install)
+for storage options, memory requirements and upgrade precautions.
 
 To split a batch across workers, use the
 [Bend gateway and worker installer](tools/bend/docs/computercraft.md#run-the-same-source-on-workers).

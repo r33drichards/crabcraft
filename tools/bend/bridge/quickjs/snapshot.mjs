@@ -54,6 +54,19 @@ function image(memory) {
     count++;
     start = null;
   }
+  // For the full compiler, hand WasmCraft ready-to-use read-only pages.
+  // Each page stays a string. Blank pages implicitly read back as zero.
+  if (process.argv[5] === "--pages") {
+    const page = 4096;
+    for (let i = 0; i < memory.length; i += page) {
+      const block = memory.subarray(i, i + page);
+      if (!block.some(Boolean)) continue;
+      start = i;
+      end = i + page;
+      finish();
+    }
+    return Buffer.concat([leb(count), ...segments]);
+  }
   for (let i = 0; i < memory.length; i++) {
     if (!memory[i]) continue;
     if (start != null && i - end > 128) finish();

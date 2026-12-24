@@ -7,19 +7,22 @@ local assets = {
 }
 local args = {...}
 local role = args[1] or "client"
-local disk = role == "client" and args[2] == "--disk"
+local full = role == "full"
+local client = role == "client" or full
+local disk = client and args[2] == "--disk"
+local offline = full and args[2] == "--local"
 local gateway = (role == "worker" and args[3] or role == "gateway" and args[2]) or "gw"
-local usage = "Expected client [--disk], gateway [NAME] or worker CLIENT_ID [NAME]"
+local usage = "Expected client [--disk], full [--disk|--local], gateway [NAME] or worker CLIENT_ID [NAME]"
 local wanted = {}
 local function add(asset, dest, sample)
   wanted[#wanted+1] = {name=asset, path=dest or asset, sample=sample}
 end
 
-if role == "client" then
-  assert(#args <= 2 and (not args[2] or disk), usage)
+if client then
+  assert(#args <= 2 and (not args[2] or disk or offline), usage)
   add("wasmcraft.lua", "wasmcraft")
   add("crb.lua", "crb")
-  for _,name in ipairs({"crblib.lua","bend.lua","bend-cli.lua","bendnet.lua","cluster.lua"}) do
+  for _,name in ipairs({"crblib.lua","bend.lua","bend-cli.lua","bend-files.lua","bendnet.lua","cluster.lua"}) do
     add(name)
   end
   for _,name in ipairs({"kernel.bend","single.json","batch.json"}) do
@@ -27,7 +30,18 @@ if role == "client" then
   end
   if disk then
     assert(fs.isDir("disk") and fs.getDrive("disk") ~= fs.getDrive("") and not fs.isReadOnly("disk"),
-           "Mount a writable disk at /disk for client --disk")
+           "Mount a writable disk at /disk for " .. role .. " --disk")
+  end
+  if full then
+    add("inflate.lua")
+    add("bendtt.lua")
+    add("bendtt.wasm")
+    add("proof.bend", nil, true)
+    add("greet.bend", nil, true)
+    if disk then add("bend-full.deflate", "disk/bend-full.deflate")
+    elseif offline then add("bend-full.deflate")
+    else add("bend-stream.lua") end
+  elseif disk then
     add("compiler.wasm", "disk/compiler.wasm")
   else
     add("inflate.lua")
@@ -77,6 +91,15 @@ end
 
 -- A raw image takes precedence over the compact one during discovery.
 -- Never let an older compiler silently override the one just installed.
+if client then
+  for _,path in ipairs({"bend-full.wasm", "bend-full.deflate", "bend-stream.lua",
+                       "disk/bend-full.wasm", "disk/bend-full.deflate"}) do
+    local target = full and (disk and "disk/bend-full.deflate" or offline and "bend-full.deflate" or "bend-stream.lua")
+    if path ~= target then
+      assert(not fs.exists(path), "Different compiler installation at /" .. path .. ". Move it first.")
+    end
+  end
+end
 if role == "client" then
   for _,path in ipairs({"compiler.wasm", "disk/compiler.wasm"}) do
     if fs.exists(path) and not (disk and path == "disk/compiler.wasm") then
@@ -148,8 +171,13 @@ if not ok then
 end
 
 if shell.setDir then shell.setDir("") end
-if role == "client" then
+if client then
   print("Ready. Client ID " .. os.getComputerID())
+  if full then
+    if not disk and not offline then print("Loads the compiler over HTTP each launch.") end
+    print("bend-cli verdict proof.bend")
+    print("bend-cli eval greet.bend")
+  end
   print("bend-cli run kernel.bend --args single.json")
   print("Cluster example")
   print("bend-cli run kernel.bend --method process --args batch.json --gateway gw")

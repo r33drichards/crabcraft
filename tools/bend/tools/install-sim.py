@@ -13,7 +13,7 @@ from shutil import copyfile, copytree, ignore_patterns
 from tempfile import TemporaryDirectory
 
 
-def simulate(assets, tag):
+def simulate(assets, tag, full=False):
     script = Path(__file__).resolve()
     root = Path(os.environ.get("CRABCRAFT_ROOT", script.parents[3])).resolve()
     home = Path.home()
@@ -24,7 +24,7 @@ def simulate(assets, tag):
     # The fourth computer is the only client allowed to upload to either worker.
     for index, (label, args) in enumerate([
         ("gateway", ["gateway"]), ("worker1", ["worker", "4"]),
-        ("worker2", ["worker", "4"]), ("client", []),
+        ("worker2", ["worker", "4"]), ("client", ["full"] if full else []),
     ]):
         setup = f"local base = {json.dumps(url)}\nlocal args = {{{', '.join(map(json.dumps, args))}}}\n"
         nodes.append({"label": label, "position": [index * 2, 0, 0],
@@ -44,7 +44,7 @@ def simulate(assets, tag):
                 copyfile(asset, layer / asset.name)
         os.environ["HOME"] = str(tmp)
         try:
-            return json.loads(sim["run_sim"]({"nodes": nodes, "timeout_ms": 180000}))
+            return json.loads(sim["run_sim"]({"nodes": nodes, "timeout_ms": 480000 if full else 180000}))
         finally:
             os.environ["HOME"] = str(home)
 
@@ -52,11 +52,13 @@ def simulate(assets, tag):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("assets", type=Path, help="packaged release assets including install.lua")
-    parser.add_argument("--tag", default="v0.5.0", help="release tag embedded in install.lua")
+    parser.add_argument("--full", action="store_true", help="test full installation and proof checking")
+    parser.add_argument("--tag", default="v" + (Path(__file__).resolve().parents[3] / "VERSION").read_text().strip(),
+                        help="release tag embedded in install.lua")
     args = parser.parse_args()
     if not (args.assets / "install.lua").is_file():
         parser.error("install.lua missing from release directory")
-    result = simulate(args.assets.resolve(), args.tag)
+    result = simulate(args.assets.resolve(), args.tag, args.full)
     outputs = {node["label"]: node["output"] for node in result["nodes"]}
     if "PASS: local and distributed CLI" not in outputs["client"]:
         raise SystemExit(json.dumps(outputs, indent=2))

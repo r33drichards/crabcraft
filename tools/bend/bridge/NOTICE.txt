@@ -3,10 +3,15 @@ https://github.com/r33drichards/crabcraft/tree/master/tools/bend
 
 The compiler adapts bendlang/bend at 4f99f4c19e1a91fd4c3a9377363d580171d4d40c
 (Apache-2.0). The build removes TypeScript annotations and the Node file
-loader from bend2/bend.ts, extracts a subset of bend2/base.bend and embeds
-them in a QuickJS snapshot alongside the CrabCraft compiler backend and
-shared compiler code from https://github.com/r33drichards/bend-wasm.
+loader from bend2/bend.ts. The compact image embeds selected Base definitions.
+The full image embeds all of Base, the pinned effect sources for emission,
+the proof dependency walk from main.ts, the comp.ts emitters and the safe.ts
+elaborator, adapted to run without a host filesystem. Both use the CrabCraft
+backend and shared code from https://github.com/r33drichards/bend-wasm.
 
 The build uses bellard/quickjs at 6daaa0f12ac4614ffe81376f6f86cc962d4693e7
-with standalone runtime adaptations and Emscripten. See the accompanying
-license files. WasmCraft and CrabCraft are separate runtime dependencies.
+with standalone runtime and allocator accounting adaptations and Emscripten.
+The separate BendTT kernel uses the same Bend revision, Lean 4.34.0-generated
+C, portions of the Lean standard library and a bounded runtime for Wasm.
+See the accompanying license files. WasmCraft and CrabCraft are separate
+runtime dependencies.

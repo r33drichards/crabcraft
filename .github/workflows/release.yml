@@ -46,7 +46,11 @@ jobs:
           deps/emsdk/emsdk install 5.0.7
           deps/emsdk/emsdk activate 5.0.7
           sudo apt-get update -qq
-          sudo apt-get install -y lua5.4
+          sudo apt-get install -y lua5.4 zstd
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.34.0/lean-4.34.0-linux.tar.zst -o deps/lean.tar.zst
+          echo "caaa98356098c85dc0fcbbd28e1ec66f39eb6551829972b752ff20e1286b646b  deps/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf deps/lean.tar.zst -C deps
+          echo "$GITHUB_WORKSPACE/deps/lean-4.34.0-linux/bin" >> "$GITHUB_PATH"
       - name: Build and test the release
         run: |
           source deps/emsdk/emsdk_env.sh

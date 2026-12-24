@@ -10,10 +10,11 @@ static JSValue compile_fn;
 static char *input;
 static size_t capacity;
 static uint32_t *reply;
+static size_t limit = 65536;
 
 __attribute__((export_name("bend_alloc")))
 char *bend_alloc(size_t bytes) {
-    if (bytes > (ctx ? 65536 : 8 * 1024 * 1024)) return NULL;
+    if (bytes > (ctx ? limit : 8 * 1024 * 1024)) return NULL;
     if (!input || bytes > capacity) {
         char *grown = realloc(input, bytes + 1);
         if (!grown) return NULL;
@@ -60,6 +61,9 @@ uint32_t *bend_init(char *src, size_t n) {
     JS_FreeValue(ctx, loaded);
     JSValue global = JS_GetGlobalObject(ctx);
     compile_fn = JS_GetPropertyStr(ctx, global, "compile");
+    JSValue full = JS_GetPropertyStr(ctx, global, "fullCompiler");
+    if (JS_IsBool(full) && JS_ToBool(ctx, full)) limit = 262144;
+    JS_FreeValue(ctx, full);
     JS_FreeValue(ctx, global);
     if (!JS_IsFunction(ctx, compile_fn)) {
         return respond(JS_ThrowTypeError(ctx, "compiler.js must define globalThis.compile"));

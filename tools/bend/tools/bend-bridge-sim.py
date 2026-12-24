@@ -18,7 +18,7 @@ from tempfile import TemporaryDirectory
 TOOLS = Path(__file__).resolve().parent
 BENCH = runpy.run_path(str(TOOLS / "crabcraft-bench.py"))
 EXAMPLES = {"fork": 64, "kernel": 4096, "traversal": 4096}
-CLIENT_FILES = ["bend.lua", "bend-cli.lua", "bendnet.lua", "cluster.lua", "crblib.lua", "wasmcraft"]
+CLIENT_FILES = ["bend.lua", "bend-cli.lua", "bend-files.lua", "bendnet.lua", "cluster.lua", "crblib.lua", "wasmcraft"]
 WORKER_FILES = ["worker", "bend-worker.lua", "bendnet.lua", "wasmcraft"]
 
 
@@ -74,7 +74,7 @@ assert(shell.run('bend-worker.lua', 'gw', '--slots', '1', '--compiler', '4'))
         copytree(home / "craftos2-rom", rom, ignore=ignore_patterns(".git"))
         layer = rom / "rom/bend-bridge"
         layer.mkdir()
-        packaged = [image, "bend.lua", "bend-cli.lua", "bendnet.lua", "bend-worker.lua", "cluster.lua"]
+        packaged = [image, "bend.lua", "bend-cli.lua", "bend-files.lua", "bendnet.lua", "bend-worker.lua", "cluster.lua"]
         if compressed:
             packaged.append("inflate.lua")
         for name in packaged:
