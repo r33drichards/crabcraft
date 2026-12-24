@@ -1,0 +1,109 @@
+0.03 #0 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.06 #1 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.04 #2 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.04 #3 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.08 #4 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.05 #5 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+2.80 #0 gateway 'gw' up on protocol 'crabcraft' - control
+2.80 #0 loop every 5s
+2.80 #0 (no monitor attached - dashboard off)
+3.12 #0 [     0s] worker 1 (worker-1) registered with 1
+3.12 #0 slot(s)
+3.08 #1 worker: no gateway answered lookup 1/6
+3.09 #1 worker: gateway is #0
+3.09 #1 worker 'worker-1' up: 1 slot(s), gateway #0
+4.25 #0 [     1s] deploy 'sqlite' (reactor) registered
+4.25 #0 [     1s] reconcile: assigning 'sqlite' -> worker 1
+4.25 #0 slot slot1
+7.52 #1 worker: 'sqlite' transpiled 1545 fns in slot1
+7.52 #1 (2.4s)
+9.27 #0 [     6s] deploy 'clojure' (command) registered
+9.27 #0 [     6s] worker 4 (jvm) registered with 1 slot(s)
+9.27 #0 [     6s] adopted 'clojure' on worker 4
+9.21 #1 worker: 'sqlite' (reactor) warm in slot1 (1.7s)
+9.08 #2 sqlite running on worker 1
+9.59 #2 clojure running on worker 4
+9.59 #2 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+9.60 #2 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+9.29 #4 c2:1 -> Clojure (8853 bytes)
+10.66 #2 /cv install -> Schema ready
+10.36 #4 c2:1 -> Clojure (8861 bytes)
+11.06 #2 /cv init mining Alex -> 1
+10.76 #4 c2:1 -> Clojure (8862 bytes)
+11.35 #2 /cv init factory Alex -> 2
+11.04 #4 c2:1 -> Clojure (8957 bytes)
+11.70 #2 /cv commit mining main 1 Alex Set depth src/miner.clj notes.txt -> 3
+13.55 #3 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+13.55 #3 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+13.41 #4 c3:1 -> Clojure (8850 bytes)
+13.24 #5 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+13.25 #5 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+13.64 #3 /cv projects -> factory | mining
+13.49 #4 c3:1 -> Clojure (8862 bytes)
+13.74 #3 /cv head factory main -> 2
+13.59 #4 c3:1 -> Clojure (8861 bytes)
+13.95 #3 /cv checkout factory 3 wrong -> Revision does not belong to this project
+13.80 #4 c3:1 -> Clojure (8860 bytes)
+14.14 #3 /cv checkout mining 3 work -> Checked out 2 files in work
+14.00 #4 c3:1 -> Clojure (8941 bytes)
+14.44 #3 /cv commit mining main 3 Sam Dig deeper src/miner.clj --delete notes.txt -> 4
+14.30 #4 c2:1 -> Clojure (8924 bytes)
+14.85 #2 /cv commit mining main 3 Alex Outdated src/miner.clj -> Rejected. Check the branch head and revisions before retrying.
+14.54 #4 c2:1 -> Clojure (8861 bytes)
+14.94 #2 /cv head mining main -> 4
+14.63 #4 c2:1 -> Clojure (8858 bytes)
+15.31 #2 /cv diff mining 3 4 -> notes.txt  deleted | src/miner.clj  modified
+15.00 #4 c2:1 -> Clojure (8860 bytes)
+15.46 #2 /cv checkout mining 4 synced -> Checked out 1 file in synced
+15.15 #4 c2:1 -> Clojure (8860 bytes)
+15.61 #2 /cv log mining main -> 4  Sam  Dig deeper  3 | 3  Alex  Set depth  1 | 1  Alex  Initialize  0
+15.30 #4 c2:1 -> Clojure (8885 bytes)
+15.88 #2 /cv restore mining main 4 3 Alex Restore -> 5
+15.58 #4 c3:1 -> Clojure (8860 bytes)
+16.04 #2 PASS sharing
+15.88 #3 /cv checkout mining 5 recovered -> Checked out 2 files in recovered
+15.88 #3 PASS restored
+19.05 #2 /cv status mining miner -> miner revision=0 status=empty previous=0
+18.75 #4 c2:1 -> Clojure (9167 bytes)
+19.11 #4 c3:1 -> Clojure (8860 bytes)
+19.29 #4 c5:1 -> Clojure (8860 bytes)
+19.75 #2 /cv ship mining main 5 Alex Publish app.lua miner,spare app.lua version.txt -> Committed revision 6 | miner revision=6 status=running previous=0 | spare revision=6 status=running previous=0
+19.75 #2 App on #3 answered v1
+19.75 #2 App on #5 answered v1
+19.45 #4 c2:1 -> Clojure (8901 bytes)
+19.99 #2 /cv ship mining main 5 Alex Stale app.lua miner,spare version.txt -> Commit rejected. Check the branch head before shipping.
+19.68 #4 c2:1 -> Clojure (8903 bytes)
+20.40 #2 /cv commit mining main 6 Alex Upgrade version.txt -> 7
+20.10 #4 c3:1 -> Clojure (8860 bytes)
+20.61 #2 /cv deploy mining 7 app.lua miner -> miner revision=7 status=running previous=6
+20.61 #2 App on #3 answered v2
+20.61 #2 App on #5 answered v1
+20.31 #4 c3:1 -> Clojure (8860 bytes)
+20.80 #2 /cv deploy mining 7 missing.lua miner -> miner failed: /cv-agent.lua:59: Entry file missing | 1 of 1 targets failed
+20.50 #4 c2:1 -> Clojure (8915 bytes)
+21.32 #2 /cv commit mining main 7 Alex Bad bad.lua -> 8
+21.01 #4 c3:1 -> Clojure (8860 bytes)
+21.58 #2 /cv deploy mining 8 bad.lua miner -> miner failed: /cv-agent.lua:50: Lua entry failed | 1 of 1 targets failed
+21.58 #2 /cv status mining miner -> miner revision=7 status=running previous=6
+21.58 #2 App on #3 answered v2
+21.58 #2 /cv rollback mining miner -> miner revision=6 status=running previous=7
+21.58 #2 App on #3 answered v1
+21.28 #4 c2:1 -> Clojure (8861 bytes)
+21.68 #2 /cv head mining main -> 8
+21.38 #4 c2:1 -> Clojure (8917 bytes)
+21.73 #4 c5:1 -> Clojure (8860 bytes)
+21.90 #4 c5:1 -> Clojure (46 bytes)
+22.26 #2 /cv ship mining main 8 Alex Clojure task.clj spare task.clj -> Committed revision 9 | spare revision=9 status=stopped previous=6
+22.27 #2 /cv rollback mining spare -> spare revision=6 status=running previous=9
+22.27 #2 App on #5 answered v1
+21.95 #4 Clojure entry output 42 CV_AGENT_DONE
+21.96 #4 c3:1 -> Clojure (8860 bytes)
+24.48 #2 /cv deploy mining 7 app.lua miner,absent -> miner revision=7 status=running previous=6 | absent failed: not found | 1 of 2 targets failed
+24.48 #2 App on #3 answered v2
+0.02 #3 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.02 #3 Restarting agent from persisted release
+27.50 #2 /cv status mining miner -> miner revision=7 status=running previous=6
+27.50 #2 App on #3 answered v2
+27.51 #2 /cv rollback mining miner -> miner revision=6 status=running previous=7
+27.51 #2 App on #3 answered v1
+27.51 #2 PASS deployment

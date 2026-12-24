@@ -1,0 +1,54 @@
+0.02 #0 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.02 #1 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.02 #2 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.11 #4 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.30 #3 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.04 #5 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+2.85 #0 gateway 'gw' up on protocol 'crabcraft' - control
+2.85 #0 loop every 5s
+2.85 #0 (no monitor attached - dashboard off)
+3.08 #0 [     0s] worker 1 (worker-1) registered with 1
+3.08 #0 slot(s)
+3.04 #1 worker: no gateway answered lookup 1/6
+3.05 #1 worker: gateway is #0
+3.06 #1 worker 'worker-1' up: 1 slot(s), gateway #0
+4.20 #0 [     1s] deploy 'sqlite' (reactor) registered
+4.20 #0 [     1s] reconcile: assigning 'sqlite' -> worker 1
+4.20 #0 slot slot1
+6.38 #1 worker: 'sqlite' transpiled 1545 fns in slot1
+6.38 #1 (1.8s)
+8.09 #1 worker: 'sqlite' (reactor) warm in slot1 (1.7s)
+8.24 #0 [     5s] deploy 'clojure' (session) registered
+8.25 #0 [     5s] worker 4 (worker-4) registered with 1
+8.25 #0 slot(s)
+8.07 #2 sqlite running on worker 1
+8.07 #2 /crb deploy clojure-session.yml -> deployed 'clojure' (session)
+7.74 #4 worker: gateway is #0
+7.74 #4 worker 'worker-4' up: 1 slot(s), gateway #0
+12.85 #0 [    10s] reconcile: assigning 'clojure' -> worker
+12.85 #0 4 slot slot1
+49.75 #4 worker: 'clojure' (session) warm in slot1 (37.4s)
+50.24 #2 clojure running on worker 4
+50.25 #2 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+50.26 #2 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+52.10 #3 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+52.10 #3 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+57.47 #2 /cv install -> Schema ready
+57.47 #2 BENCH install 7.21
+57.79 #2 /cv init mining Alex -> 1
+57.79 #2 BENCH init 0.32
+58.47 #2 /cv ship mining main 1 Alex Publish app.lua miner app.lua version.txt -> Committed revision 2 | miner revision=2 status=running previous=0
+58.47 #2 BENCH ship 0.68
+58.47 #2 App on #3 answered v1
+59.19 #2 /cv ship mining main 2 Alex Publish app.lua miner app.lua version.txt -> Committed revision 3 | miner revision=3 status=running previous=2
+59.19 #2 BENCH ship 0.72
+59.19 #2 App on #3 answered v2
+59.84 #2 /cv ship mining main 3 Alex Publish app.lua miner app.lua version.txt -> Committed revision 4 | miner revision=4 status=running previous=3
+59.84 #2 BENCH ship 0.65
+59.84 #2 App on #3 answered v3
+60.25 #2 /cv commit mining main 4 Alex Publish app.lua version.txt -> 5
+60.25 #2 BENCH commit 0.41
+60.43 #2 /cv deploy mining 5 app.lua miner -> miner revision=5 status=running previous=4
+60.43 #2 BENCH deploy 0.17
+60.43 #2 App on #3 answered v4
+60.43 #2 PASS benchmark

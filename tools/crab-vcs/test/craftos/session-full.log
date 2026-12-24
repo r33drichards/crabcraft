@@ -1,0 +1,86 @@
+0.02 #0 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.02 #1 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.02 #2 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.02 #3 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.03 #4 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.03 #5 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+2.79 #0 gateway 'gw' up on protocol 'crabcraft' - control
+2.79 #0 loop every 5s
+2.79 #0 (no monitor attached - dashboard off)
+3.08 #0 [     0s] worker 1 (worker-1) registered with 1
+3.08 #0 slot(s)
+3.04 #1 worker: no gateway answered lookup 1/6
+3.05 #1 worker: gateway is #0
+3.05 #1 worker 'worker-1' up: 1 slot(s), gateway #0
+4.24 #0 [     1s] deploy 'sqlite' (reactor) registered
+4.24 #0 [     1s] reconcile: assigning 'sqlite' -> worker 1
+4.24 #0 slot slot1
+6.71 #1 worker: 'sqlite' transpiled 1545 fns in slot1
+6.71 #1 (2.0s)
+8.09 #1 worker: 'sqlite' (reactor) warm in slot1 (1.4s)
+8.28 #0 [     5s] deploy 'clojure' (session) registered
+8.30 #0 [     5s] worker 4 (worker-4) registered with 1
+8.30 #0 slot(s)
+8.10 #2 sqlite running on worker 1
+8.11 #2 /crb deploy clojure-session.yml -> deployed 'clojure' (session)
+7.82 #4 worker: gateway is #0
+7.82 #4 worker 'worker-4' up: 1 slot(s), gateway #0
+12.80 #0 [    10s] reconcile: assigning 'clojure' -> worker
+12.80 #0 4 slot slot1
+55.33 #4 worker: 'clojure' (session) warm in slot1 (43.0s)
+55.85 #2 clojure running on worker 4
+55.85 #2 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+55.86 #2 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+61.81 #2 /cv install -> Schema ready
+62.25 #2 /cv init mining Alex -> 1
+62.55 #2 /cv init factory Alex -> 2
+63.05 #2 /cv commit mining main 1 Alex Set depth src/miner.clj notes.txt -> 3
+64.91 #3 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+64.92 #3 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+64.60 #5 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+64.61 #5 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+64.98 #3 /cv projects -> factory | mining
+65.08 #3 /cv head factory main -> 2
+65.27 #3 /cv checkout factory 3 wrong -> Revision does not belong to this project
+65.48 #3 /cv checkout mining 3 work -> Checked out 2 files in work
+66.06 #3 /cv commit mining main 3 Sam Dig deeper src/miner.clj --delete notes.txt -> 4
+66.58 #2 /cv commit mining main 3 Alex Outdated src/miner.clj -> Rejected. Check the branch head and revisions before retrying.
+66.71 #2 /cv head mining main -> 4
+67.09 #2 /cv diff mining 3 4 -> notes.txt  deleted | src/miner.clj  modified
+67.24 #2 /cv checkout mining 4 synced -> Checked out 1 file in synced
+67.40 #2 /cv log mining main -> 4  Sam  Dig deeper  3 | 3  Alex  Set depth  1 | 1  Alex  Initialize  0
+67.73 #2 /cv restore mining main 4 3 Alex Restore -> 5
+67.89 #2 PASS sharing
+67.74 #3 /cv checkout mining 5 recovered -> Checked out 2 files in recovered
+67.74 #3 PASS restored
+70.90 #2 /cv status mining miner -> miner revision=0 status=empty previous=0
+71.69 #2 /cv ship mining main 5 Alex Publish app.lua miner,spare app.lua version.txt -> Committed revision 6 | miner revision=6 status=running previous=0 | spare revision=6 status=running previous=0
+71.69 #2 App on #3 answered v1
+71.69 #2 App on #5 answered v1
+72.06 #2 /cv ship mining main 5 Alex Stale app.lua miner,spare version.txt -> Commit rejected. Check the branch head before shipping.
+72.39 #2 /cv commit mining main 6 Alex Upgrade version.txt -> 7
+72.58 #2 /cv deploy mining 7 app.lua miner -> miner revision=7 status=running previous=6
+72.58 #2 App on #3 answered v2
+72.58 #2 App on #5 answered v1
+72.79 #2 /cv deploy mining 7 missing.lua miner -> miner failed: /cv-agent.lua:59: Entry file missing | 1 of 1 targets failed
+73.24 #2 /cv commit mining main 7 Alex Bad bad.lua -> 8
+73.46 #2 /cv deploy mining 8 bad.lua miner -> miner failed: /cv-agent.lua:50: Lua entry failed | 1 of 1 targets failed
+73.46 #2 /cv status mining miner -> miner revision=7 status=running previous=6
+73.46 #2 App on #3 answered v2
+73.47 #2 /cv rollback mining miner -> miner revision=6 status=running previous=7
+73.47 #2 App on #3 answered v1
+73.57 #2 /cv head mining main -> 8
+74.05 #4 worker: booting session 'agent-5' for 'clojure'
+108.33 #2 /cv ship mining main 8 Alex Clojure task.clj spare task.clj -> Committed revision 9 | spare revision=9 status=stopped previous=6
+108.40 #2 Clojure job retained 42 only in agent-5
+108.40 #2 /cv rollback mining spare -> spare revision=6 status=running previous=9
+108.40 #2 App on #5 answered v1
+113.25 #2 /cv deploy mining 7 app.lua miner,absent -> miner revision=7 status=running previous=6 | absent failed: not found | 1 of 2 targets failed
+113.25 #2 App on #3 answered v2
+0.02 #3 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.02 #3 Restarting agent from persisted release
+116.28 #2 /cv status mining miner -> miner revision=7 status=running previous=6
+116.28 #2 App on #3 answered v2
+116.29 #2 /cv rollback mining miner -> miner revision=6 status=running previous=7
+116.29 #2 App on #3 answered v1
+116.29 #2 PASS deployment

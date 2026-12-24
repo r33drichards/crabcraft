@@ -1,0 +1,41 @@
+0.09 #0 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.03 #1 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.02 #2 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.03 #3 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.07 #4 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+0.03 #5 CraftOS 1.9 Lua 5.2 pack=function bit32=table
+2.86 #0 gateway 'gw' up on protocol 'crabcraft' - control
+2.86 #0 loop every 5s
+2.86 #0 (no monitor attached - dashboard off)
+3.14 #0 [     0s] worker 1 (worker-1) registered with 1
+3.14 #0 slot(s)
+3.04 #1 worker: no gateway answered lookup 1/6
+3.05 #1 worker: gateway is #0
+3.05 #1 worker 'worker-1' up: 1 slot(s), gateway #0
+4.27 #0 [     1s] deploy 'sqlite' (reactor) registered
+4.27 #0 [     1s] reconcile: assigning 'sqlite' -> worker 1
+4.27 #0 slot slot1
+6.66 #1 worker: 'sqlite' transpiled 1545 fns in slot1
+6.66 #1 (2.0s)
+8.30 #0 [     5s] deploy 'clojure' (command) registered
+8.31 #0 [     5s] worker 4 (worker-4) registered with 1
+8.31 #0 slot(s)
+8.13 #1 worker: 'sqlite' (reactor) warm in slot1 (1.5s)
+8.06 #2 sqlite running on worker 1
+7.75 #4 worker: gateway is #0
+7.76 #4 worker 'worker-4' up: 1 slot(s), gateway #0
+12.88 #0 [    10s] reconcile: assigning 'clojure' -> worker
+12.88 #0 4 slot slot1
+23.25 #2 clojure running on worker 4
+23.26 #2 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+22.88 #4 worker: 'clojure' transpiled 4932 fns in slot1
+22.88 #4 (8.7s)
+22.88 #4 worker: 'clojure' (command) ready in slot1
+23.26 #2 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+25.13 #3 /crb gen clojure -> wrote clojure_client.lua (25 lines) - require("clojure_client")
+25.13 #3 /crb gen sqlite -> wrote sqlite_client.lua (24 lines) - require("sqlite_client")
+66.84 #2 /cv install -> Schema ready
+113.97 #2 /cv init mining Alex -> 1
+202.31 #2 /cv ship mining main 1 Alex Direct app.lua miner app.lua version.txt -> Committed revision 2 | miner revision=2 status=running previous=0
+202.31 #2 App on #3 answered from-wasm
+202.31 #2 PASS ship
