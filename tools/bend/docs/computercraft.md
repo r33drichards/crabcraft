@@ -1,17 +1,124 @@
 # Compile Bend on a ComputerCraft computer
 
-The client reads a `.bend` file, checks it with the Bend 2 checker and
-generates a CrabCraft Wasm reactor. It can run the result locally without a
-modem, or distribute the same bytes to workers. The whole path runs in
-ComputerCraft after installation. No build host, server, HTTP or Node process
-is involved in compiling a user's source.
+The client checks a `.bend` file and compiles it into a CrabCraft Wasm
+reactor. After installation you can edit and run programs offline, or
+distribute a batch to workers over rednet.
 
 ## Install
 
-Use a [built package](#build-the-compiler-image) and the Lua runtimes
-below. Start from the filesystem root on each computer. Only the client
-needs the compiler. If a computer already runs a gateway or worker daemon,
-stop that daemon before launching a second copy.
+On the client, enable HTTP and run this command in the CraftOS shell from
+`/`. You can [compile locally](#compile-and-run) with just this computer.
+
+```text
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.5.0/install.lua
+```
+
+The default client installation puts `compiler.deflate`, WasmCraft, `crb`,
+`crblib.lua`, the client scripts and examples in `/`. It prints demo
+commands and the computer ID you need for workers. To put the uncompressed
+compiler on a mounted disk at `/disk/compiler.wasm`, append `client --disk`
+to the install command. Allow 1.7 MB free on the disk.
+
+Rerunning the installer keeps edited examples, reuses identical files and
+refuses to overwrite conflicting managed files. It leaves `startup.lua`
+untouched. Without HTTP, use the [manual installation](#manual-installation).
+
+## Compile and run
+
+The installer includes `kernel.bend`, `single.json` and `batch.json`. For a
+manual installation, copy these from the package to the client. The example
+computes `3*x + 7`. From `/` in the CraftOS shell, run
+
+```text
+bend-cli run kernel.bend --args single.json
+bend-cli run kernel.bend --method process --args batch.json
+bend-cli build kernel.bend --out compiled
+```
+
+The first command prints `22` for `{"x":5}`. The second prints
+`[10,13,16,19,22]` for `{"x":[1,2,3,4,5]}`. The third writes
+`kernel.wasm`, `kernel.wit`, `kernel.json` and `kernel.yml` to a **new**
+directory. These are [standard CrabCraft files](crabcraft.md#build-and-deploy).
+Edit the source on the computer and run the command again to compile your changes.
+
+The default entry is `kernel`. For a closed program such as
+[answer.bend](../examples/answer.bend), use `bend-cli run answer.bend --entry main`.
+Use `--name my-app` to override the lower-case kebab-case filename stem.
+The default method is scalar `run` when available and vector `process`
+otherwise. Scalar parameters are named `x`, `y`, `z`, `w` in order.
+For a graph, supply a JSON plan with `--graph` and use the parameter names
+in the emitted WIT. Pass JSON arguments by filename.
+
+## Run the same source on workers
+
+Use a trusted modem network. The client and gateway must each be able to
+reach every worker. Stop any existing daemons before installing. On the
+**gateway** computer, run
+
+```text
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.5.0/install.lua gateway gw
+```
+
+On **each worker**, replace `4` with the computer ID printed during client
+installation. Run `id` on the client to check it.
+
+```text
+wget run https://github.com/r33drichards/crabcraft/releases/download/v0.5.0/install.lua worker 4 gw
+```
+
+These commands start the gateway and workers immediately. The optional
+gateway name defaults to `gw`. Each worker uses one directory slot without
+mounted drives. After reboot or manual installation, start `gateway gw` on
+the gateway and `bend-worker gw --slots 1 --compiler 4` on each worker,
+again using the real client ID.
+
+Wait for the workers to register, then run this batch on the **client**.
+
+```text
+bend-cli run kernel.bend --method process --args batch.json --gateway gw
+```
+
+The compiler stays local. The client sends the new Wasm over rednet to
+all live workers, verifies their acknowledgements, then places replicas and
+routes batches through the stock gateway. IDs and checksums do not
+authenticate senders. See
+[transfer and recovery](bendnet.md) for cache cleanup, timeouts and retries.
+
+### Reuse a compiled program in Lua
+
+Each CLI launch starts a new compiler. Keep a Lua program running to reuse
+it and amortize the load and compile cost. The CLI leaves deployments warm.
+Changing the source can create a new deployment that needs free slots.
+Use `pool.remove()` when finished with a build, including any shared users
+of the same replicas.
+
+```lua
+local bend = require("bend")
+local compiler = bend.load() -- or bend.load("/disk2/compiler.wasm")
+local h = assert(fs.open("kernel.bend", "rb"))
+local source = h.readAll()
+h.close()
+local app = bend.compile(source, {name="kernel", entry="kernel"})
+assert(bend.run(app, "run", {x=5}) == 22) -- offline
+
+local pool, transfer = bend.deploy(app, "gw", {maxWorkers=2})
+print("Installed", transfer.installed, "Reused", transfer.reused)
+local out = pool.process{x={1,2,3,4,5}}
+print(table.concat(out, ", "), pool.stats().workers)
+pool.remove()
+```
+
+`bend.compile` also accepts `graph` as a decoded Lua table and
+`optimize=false`. It returns `name`, binary `wasm`, `schema`, `wit`,
+`manifest` and the cluster `config`. `bend.run` instantiates a fresh local
+reactor per call. `bend.deploy` returns the [distributed pool](crabcraft.md#automatic-distribution)
+and transfer counts. A scalar call uses one worker. Use `pool.process` for
+parallel batches. Deploy again to publish to newly joined workers.
+
+## Manual installation
+
+Copy the files below from a [built package](#build-the-compiler-image) and the Lua runtimes. Start from
+the filesystem root on each computer. Only the client needs the compiler.
 
 | Computer | Files at the filesystem root |
 | --- | --- |
@@ -47,87 +154,6 @@ for the benchmarks.
 wget https://raw.githubusercontent.com/r33drichards/crabcraft/e869cd19c4d0914d3a0c5b995fd1ce8420b61c22/dist/crblib.lua crblib.lua
 wget https://raw.githubusercontent.com/r33drichards/wasmcraft/bebb0f7c2d13ed9ed2f14bd0efd3484180d5aad9/dist/wasmcraft.lua wasmcraft
 ```
-
-## Compile and run
-
-Copy the package's `kernel.bend`, `single.json` and `batch.json` to the client.
-The example computes `3*x + 7`. From the CraftOS shell, run
-
-```text
-bend-cli run kernel.bend --args single.json
-bend-cli run kernel.bend --method process --args batch.json
-bend-cli build kernel.bend --out compiled
-```
-
-The first command prints `22` for `{"x":5}`. The second prints
-`[10,13,16,19,22]` for `{"x":[1,2,3,4,5]}`. The third writes
-`kernel.wasm`, `kernel.wit`, `kernel.json` and `kernel.yml` to a **new**
-directory. These are [standard CrabCraft files](crabcraft.md#build-and-deploy).
-Edit the source on the computer and run the command again to compile your changes.
-
-The default entry is `kernel`. For a closed program such as
-[answer.bend](../examples/answer.bend), use `bend-cli run answer.bend --entry main`.
-Use `--name my-app` to override the lower-case kebab-case filename stem.
-The default method is scalar `run` when available and vector `process`
-otherwise. Scalar parameters are named `x`, `y`, `z`, `w` in order.
-For a graph, supply a JSON plan with `--graph` and use the parameter names
-in the emitted WIT. Pass JSON arguments by filename.
-
-## Run the same source on workers
-
-Use a trusted network with a modem on each computer. Run `id` on the client.
-For client ID 4, start `gateway gw` on the gateway and this command on
-**each** worker.
-
-```text
-bend-worker gw --slots 1 --compiler 4
-```
-
-Without mounted drives, this uses one directory slot per worker. Wait for
-the workers to register.
-On the client, run
-
-```text
-bend-cli run kernel.bend --method process --args batch.json --gateway gw
-```
-
-The compiler stays local. The client sends the new Wasm over rednet to
-all live workers, verifies their acknowledgements, then places replicas and
-routes batches through the stock gateway. Each worker must be reachable
-from both the gateway and client. IDs and checksums do not authenticate
-senders. Use an isolated, trusted modem network. See
-[transfer and recovery](bendnet.md) for cache cleanup, timeouts and retries.
-
-### Reuse a compiled program in Lua
-
-Each CLI launch starts a new compiler. Keep a Lua program running to reuse
-it and amortize the load and compile cost. The CLI leaves deployments warm.
-Changing the source can create a new deployment that needs free slots.
-Use `pool.remove()` when finished with a build, including any shared users
-of the same replicas.
-
-```lua
-local bend = require("bend")
-local compiler = bend.load() -- or bend.load("/disk2/compiler.wasm")
-local h = assert(fs.open("kernel.bend", "rb"))
-local source = h.readAll()
-h.close()
-local app = bend.compile(source, {name="kernel", entry="kernel"})
-assert(bend.run(app, "run", {x=5}) == 22) -- offline
-
-local pool, transfer = bend.deploy(app, "gw", {maxWorkers=2})
-print("Installed", transfer.installed, "Reused", transfer.reused)
-local out = pool.process{x={1,2,3,4,5}}
-print(table.concat(out, ", "), pool.stats().workers)
-pool.remove()
-```
-
-`bend.compile` also accepts `graph` as a decoded Lua table and
-`optimize=false`. It returns `name`, binary `wasm`, `schema`, `wit`,
-`manifest` and the cluster `config`. `bend.run` instantiates a fresh local
-reactor per call. `bend.deploy` returns the [distributed pool](crabcraft.md#automatic-distribution)
-and transfer counts. A scalar call uses one worker. Use `pool.process` for
-parallel batches. Deploy again to publish to newly joined workers.
 
 ## Scope and implementation
 

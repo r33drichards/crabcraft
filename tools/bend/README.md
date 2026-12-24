@@ -5,13 +5,14 @@ Compile [Bend 2](https://github.com/bendlang/bend) programs into
 interface and a Lua client that splits batches across workers and combines
 their results.
 
-Choose where to compile.
+To compile directly in ComputerCraft, use the
+[v0.5.0 installer](docs/computercraft.md#install). It sets up the compiler,
+WasmCraft and examples in one command. You can then edit and run `.bend`
+files offline or [send the resulting Wasm](docs/computercraft.md#run-the-same-source-on-workers)
+to workers over rednet.
 
-- **On a development machine**, follow the setup below to build a guest.
-  Workers need only CrabCraft and WasmCraft.
-- **On a ComputerCraft computer**, install the
-  [in-game compiler](docs/computercraft.md) once. Edit and run `.bend` files
-  offline or [send the resulting Wasm](docs/bendnet.md) to workers over rednet.
+The setup below builds guests on a development machine. Workers need only
+CrabCraft and WasmCraft.
 
 ## Setup
 
