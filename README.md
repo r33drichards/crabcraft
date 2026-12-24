@@ -27,6 +27,12 @@ Workloads can call each other by name through the mesh (`crabcraft.call`).
 | Rust mesh | `guest/caller` | `caller.wasm` 90 KB | reactor; calls other workloads |
 | C++ | `guest/hello-cpp` (zig c++) | `hello-cpp.wasm` 43 KB | reactor (typed WIT) |
 | TypeScript | `guest/hello-ts` (AssemblyScript) | `hello-ts.wasm` 19 KB | reactor (typed WIT) |
+| Bend 2 | [tools/bend/examples/kernel.bend](tools/bend/examples/kernel.bend) | `kernel.wasm` 2 KB | reactor with a Lua client for distributed batches |
+
+[Compile Bend 2 programs](tools/bend/README.md) on a development machine or
+[directly on a ComputerCraft client](tools/bend/docs/computercraft.md).
+The client can run a compiled program locally or split a batch across
+workers and combine their results.
 
 **Write your own guest:** [docs/GUESTS.md](docs/GUESTS.md) — `crabgen`
 scaffolds a complete guest from a WIT file in Rust, Go, C++, or TypeScript
@@ -86,7 +92,9 @@ survives reboots, travels with the disk.
 - `host/hello_smoke.lua`, `host/sqlite_smoke.lua` — guests on the engine (Cobalt)
 - `test/e2e_sim.py` — full cluster in the CraftOS-PC simulator: gateway + 2
   workers + client; deploy/reconcile/reschedule, typed invokes, cross-module
-  mesh, all language lanes, sqlite volume persistence. **10/10.**
+  mesh, the guest examples under `guest/`, sqlite volume persistence. **10/10.**
+- [Bend tests](tools/bend/README.md#tests) cover generated reactors, the
+  in-game compiler and multi-worker calls in Lua and CraftOS-PC.
 - `python3 test/e2e_crabgen.py go rust cpp ts` — the full crabgen developer
   workflow per lane (scaffold, build, deploy, invoke; then WIT evolution with
   check/regen) in the same simulator. **40/40** (~26 min).

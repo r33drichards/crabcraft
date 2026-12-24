@@ -1,0 +1,316 @@
+{
+  "loadMs": 3946,
+  "abortTimeoutMs": 17000,
+  "compilerDiskBytes": 659007,
+  "programs": [
+    {
+      "inputs": 64,
+      "wasmBytes": 2144,
+      "localRunMs": 5,
+      "compileMs": 8114,
+      "sourceBytes": 194,
+      "name": "fork",
+      "runs": [
+        {
+          "samplesMs": [
+            497,
+            506,
+            536,
+            492,
+            469,
+            560,
+            446
+          ],
+          "transfer": {
+            "workerIds": [
+              2,
+              3
+            ],
+            "workers": 2,
+            "reused": 0,
+            "installed": 2
+          },
+          "warmupMs": [
+            397,
+            472
+          ],
+          "deployMs": 217,
+          "placements": {
+            "fork-bend-468d6fb5dad891a9-1": 3
+          },
+          "workers": 1,
+          "requestsPerCall": 1,
+          "measuredRepliesByWorker": {
+            "3": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 497,
+          "speedup": 1.0
+        },
+        {
+          "samplesMs": [
+            235,
+            252,
+            271,
+            250,
+            257,
+            244,
+            288
+          ],
+          "transfer": {
+            "workerIds": [
+              2,
+              3
+            ],
+            "workers": 2,
+            "reused": 2,
+            "installed": 0
+          },
+          "warmupMs": [
+            228,
+            227
+          ],
+          "deployMs": 416,
+          "placements": {
+            "fork-bend-468d6fb5dad891a9-2": 2,
+            "fork-bend-468d6fb5dad891a9-1": 3
+          },
+          "workers": 2,
+          "requestsPerCall": 2,
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 252,
+          "speedup": 1.972
+        }
+      ],
+      "filename": "bend-468d6fb5dad891a9.wasm"
+    },
+    {
+      "inputs": 4096,
+      "wasmBytes": 2079,
+      "localRunMs": 5,
+      "compileMs": 6986,
+      "sourceBytes": 68,
+      "name": "kernel",
+      "runs": [
+        {
+          "samplesMs": [
+            62,
+            104,
+            73,
+            101,
+            81,
+            100,
+            94
+          ],
+          "transfer": {
+            "workerIds": [
+              2,
+              3
+            ],
+            "workers": 2,
+            "reused": 0,
+            "installed": 2
+          },
+          "warmupMs": [
+            106,
+            107
+          ],
+          "deployMs": 211,
+          "placements": {
+            "kernel-bend-44f20b0d30d8d1a9-1": 3
+          },
+          "workers": 1,
+          "requestsPerCall": 1,
+          "measuredRepliesByWorker": {
+            "3": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 94,
+          "speedup": 1.0
+        },
+        {
+          "samplesMs": [
+            52,
+            49,
+            51,
+            45,
+            47,
+            37,
+            46
+          ],
+          "transfer": {
+            "workerIds": [
+              2,
+              3
+            ],
+            "workers": 2,
+            "reused": 2,
+            "installed": 0
+          },
+          "warmupMs": [
+            60,
+            46
+          ],
+          "deployMs": 421,
+          "placements": {
+            "kernel-bend-44f20b0d30d8d1a9-1": 3,
+            "kernel-bend-44f20b0d30d8d1a9-2": 2
+          },
+          "workers": 2,
+          "requestsPerCall": 2,
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 47,
+          "speedup": 2.0
+        }
+      ],
+      "filename": "bend-44f20b0d30d8d1a9.wasm"
+    },
+    {
+      "inputs": 4096,
+      "wasmBytes": 1977,
+      "localRunMs": 4,
+      "compileMs": 10768,
+      "sourceBytes": 347,
+      "name": "traversal",
+      "runs": [
+        {
+          "samplesMs": [
+            56,
+            59,
+            41,
+            46,
+            44,
+            50,
+            62
+          ],
+          "transfer": {
+            "workerIds": [
+              2,
+              3
+            ],
+            "workers": 2,
+            "reused": 0,
+            "installed": 2
+          },
+          "warmupMs": [
+            48,
+            49
+          ],
+          "deployMs": 210,
+          "placements": {
+            "traversal-bend-bc6b9baf32878ba2-1": 3
+          },
+          "workers": 1,
+          "requestsPerCall": 1,
+          "measuredRepliesByWorker": {
+            "3": 7
+          },
+          "peakInFlight": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "medianMs": 50,
+          "speedup": 1.0
+        },
+        {
+          "samplesMs": [
+            30,
+            28,
+            28,
+            26,
+            29,
+            23,
+            26
+          ],
+          "transfer": {
+            "workerIds": [
+              2,
+              3
+            ],
+            "workers": 2,
+            "reused": 2,
+            "installed": 0
+          },
+          "warmupMs": [
+            38,
+            29
+          ],
+          "deployMs": 420,
+          "placements": {
+            "traversal-bend-bc6b9baf32878ba2-2": 2,
+            "traversal-bend-bc6b9baf32878ba2-1": 3
+          },
+          "workers": 2,
+          "requestsPerCall": 2,
+          "measuredRepliesByWorker": {
+            "2": 7,
+            "3": 7
+          },
+          "peakInFlight": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "medianMs": 28,
+          "speedup": 1.786
+        }
+      ],
+      "filename": "bend-bc6b9baf32878ba2.wasm"
+    }
+  ],
+  "clientFileBytes": 899811,
+  "compilerPath": "compiler.deflate",
+  "host": "ComputerCraft 1.116.1 (CraftOS-PC v2.8.4)",
+  "compilerBytes": 1607667,
+  "compilerMemoryBytes": 33554432,
+  "timing": "Client os.epoch('utc') in CraftOS-PC. One shared compiler boot. Compilation starts after reading each source file. Deployment includes rednet upload and placement. Warm calls time pool.process including serialization, routing and merging. Output checks excluded."
+}
